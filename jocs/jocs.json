@@ -39,7 +39,7 @@
     "id": "quadre-numeric",
     "num": 4,
     "nom": "El quadre numèric",
-    "icona": "🧩",
+    "icona": "💯",
     "descripcio": "Un tros de la taula del 100: a partir d'un número, troba els que té al voltant.",
     "objectiu": "Omplir les caselles pensant en desenes (amunt i avall) i unitats (esquerra i dreta).",
     "categories": [
@@ -75,7 +75,7 @@
     "id": "gran-petit",
     "num": 7,
     "nom": "Gran o petit?",
-    "icona": "🔎",
+    "icona": "⚖️",
     "descripcio": "Uns quants números i una pregunta: quin és el més gran? I el més petit?",
     "objectiu": "Comparar números mirant les xifres i respondre abans que s'acabi el temps.",
     "categories": [
@@ -207,7 +207,7 @@
     "id": "compostes",
     "num": 18,
     "nom": "Paraules compostes",
-    "icona": "🧩",
+    "icona": "🔗",
     "descripcio": "Uneix les peces per formar paraules compostes: renta + plats = rentaplats.",
     "objectiu": "Formar i escriure paraules compostes a partir de les paraules que les formen.",
     "categories": [
@@ -255,7 +255,7 @@
     "id": "frases",
     "num": 22,
     "nom": "Frases desordenades",
-    "icona": "🧱",
+    "icona": "💬",
     "descripcio": "Les paraules d'una frase estan barrejades. Posa-les en ordre.",
     "objectiu": "Ordenar les paraules d'una frase, amb majúscula al començament i punt al final.",
     "categories": [
@@ -280,7 +280,7 @@
     "num": 24,
     "nom": "Parelles de càlcul",
     "icona": "🧠",
-    "descripcio": "Un memory de càlcul: gira dues fitxes i troba cada operació amb el seu resultat. Sol o en parella.",
+    "descripcio": "Un memory de càlcul: gira dues fitxes i troba cada operació amb el seu resultat. Sol o sola, o en parella.",
     "objectiu": "Calcular sumes, restes i taules i recordar on són les fitxes.",
     "categories": [
       "xifres"

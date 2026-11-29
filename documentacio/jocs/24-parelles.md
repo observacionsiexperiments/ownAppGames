@@ -43,3 +43,9 @@ No hi ha JSON: es fan a l'atzar a cada partida (`crearOperacions`).
 ## Pantalla
 
 Criteri «ple»: a dalt els comptadors i «Nova partida», al mig la graella i a baix la franja (missatge i pista); al mòbil apaïsat, la franja a la dreta. La funció `ajustar()` tria la forma de la graella (12 fitxes: 4×3, 3×4 o 6×2; 16: 4×4 o 8×2; 20: 5×4, 4×5 o 10×2) on la lletra pot ser més grossa segons l'operació més llarga de la partida, amb fitxes entre 1,6 i 0,7 d'amplada per alçada. Si encara caldria desplaçar la pàgina, encongeix les fitxes el que sobra. El missatge sempre té dues línies d'alçada perquè la graella no canviï de mida. Animació de girar (sense, si el dispositiu demana menys moviment).
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). En paper no es giren fitxes: **uneix cada operació amb el resultat** (`Imprimir.uneix`). Les parelles triades (6, 8 o 10) es reparteixen en 2 taulers; els resultats barrejats, mai al costat de la seva operació. Cada resultat surt un sol cop (`crearOperacions()`). Amb passos per a «📘 Com es juga». Full de solucions a part.
+
+Canvis v0.56.4: a la fitxa, les peces de cada costat són igual d'amples i les operacions no es parteixen.

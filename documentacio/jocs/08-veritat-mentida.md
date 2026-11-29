@@ -87,3 +87,9 @@ Dos nivells de fitxers:
 - **Un tema nou:** crea `temes/<id>.json` amb el mateix format i afegeix-lo a `temes.json`. Cada tema necessita prou elements per fer 10 frases (12 o més).
 - **Imatges:** posa-les a `recursos/<tema>/<id>.webp` (512 × 512). Ho explica `recursos/LLEGEIX-ME.md`.
 - Les banderes són emojis i a Windows no es veuen.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `frasePaper()`: fila amb dibuix · frase · Sí / No per encerclar; al Difícil, una ratlla per corregir la frase falsa. Una columna. Amb passos per a «📘 Com es juga». Full de solucions a part.
+
+Canvis v0.56.5: fitxa en columnes fixes (dibuix · frase · resposta), amb Sí/No o Veritat/Mentida en caixes iguals.

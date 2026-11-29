@@ -150,6 +150,18 @@
       .tauler { grid-template-columns: minmax(0, 1fr); }
       .panell { max-width: 640px; }
     }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    .fd { display: flex; flex-direction: column; align-items: center; gap: 4mm; }
+    .fd-q { display: grid; gap: .6mm; --q: min(13mm, calc((100cqi - 20mm) / var(--n))); grid-template-columns: repeat(var(--n), var(--q)); }
+    .fd-q span { width: var(--q); height: var(--q); display: grid; place-items: center; font-size: calc(var(--q) * .36); font-weight: 700;
+      border: .3mm solid #B9B2C9; background: #FFFFFF; color: #6B6385; box-sizing: border-box; }
+    .fd-llista { display: flex; flex-direction: column; gap: 2mm; width: 100%; font-size: 11pt; }
+    .fd-color { display: flex; gap: 2.5mm; align-items: baseline; }
+    .fd-color b { flex: none; display: inline-flex; align-items: center; gap: 1.5mm; min-width: 30mm; }
+    .fd-color i { display: inline-block; width: 5mm; height: 5mm; border-radius: 1mm; border: .3mm solid #3B3355; transform: translateY(.8mm); }
+    .fd-color span { line-height: 1.5; }
+    .fd-maj .fd-color span { text-transform: uppercase; }
   </style>
 </head>
 <body>
@@ -209,6 +221,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     // Els dibuixos són a dibuixos.json (fàcil d'ampliar sense tocar aquest fitxer)
     const $ = id => document.getElementById(id);
@@ -287,6 +300,41 @@
       seguent();
       window.scrollTo({ top: 0 });
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // Un dibuix de la mida triada: la quadrícula amb els números i, a sota, quins números es pinten de cada color
+    // (en lletres o amb una operació). A les solucions, el dibuix pintat.
+    const NOM_NIV_DS = { facil: 'Fàcil · 6 × 6', mitja: 'Mitjà · 10 × 10', dificil: 'Difícil · 13 × 13' };
+    function dibuixPaper(d, sol) {
+      let h = `<div class="fd${config.lletra === 'majuscula' ? ' fd-maj' : ''}"><div class="fd-q" style="--n:${d.N}">`;
+      d.files.forEach((fila, r) => [...fila].forEach((c, k) => {
+        const n = d.INICI + r * d.N + k;
+        h += sol && c !== '.' ? `<span style="background:${DADES.colors[c][1]};border-color:${DADES.colors[c][1]}"></span>` : `<span>${n}</span>`;
+      }));
+      h += '</div>';
+      if (!sol) h += '<div class="fd-llista">' + d.colors.map(([c, nums]) =>
+        `<div class="fd-color"><b><i style="background:${DADES.colors[c][1]}"></i>${DADES.colors[c][0]}:</b><span>${nums.join(' · ')}</span></div>`).join('') + '</div>';
+      return h + '</div>';
+    }
+    Imprimir.preparar({
+      joc: 'dibuix-secret', titol: 'Dibuix secret', icona: '🎨',
+      enunciat: () => config.mode === 'lletres' ? 'Busca cada número a la quadrícula i pinta la casella del seu color.' : 'Fes cada operació, busca el resultat a la quadrícula i pinta la casella del seu color.',
+      passos: () => ['Mira el primer color i el primer número de la llista.', config.mode === 'lletres' ? 'Llegeix el número (està escrit en lletres) i busca\'l a la quadrícula.' : 'Fes l\'operació: el resultat és el número que has de buscar.', 'Pinta la casella amb aquell color. Quan les hagis pintat totes, sortirà un dibuix!'],
+      consell: 'Es poden ratllar els números de la llista a mesura que es pinten.',
+      opcions: () => `${NOM_NIV_DS[config.nivell]} · ${config.mode === 'lletres' ? 'en lletres' : 'amb una operació'}`,
+      generar: () => {
+        if (!DADES) return { exercicis: ['Encara s\'estan carregant els dibuixos. Torna-ho a provar d\'aquí a un moment.'], solucions: [''], columnes: 1 };
+        const { n, inici } = NIVELLS[config.nivell];
+        const llista = DADES.dibuixos[String(n)];
+        const dib = llista[aleatori(0, llista.length - 1)];
+        const perColor = {};
+        dib.files.forEach((fila, r) => [...fila].forEach((c, k) => { if (c !== '.') (perColor[c] = perColor[c] || []).push(inici + r * n + k); }));
+        const desat = config.nivell;
+        const colors = barrejar(Object.keys(perColor)).map(c => [c, barrejar(perColor[c]).map(x => config.mode === 'lletres' ? enLletres(x) : operacio(x))]);
+        const d = { N: n, INICI: inici, files: dib.files, colors };
+        return { exercicis: [dibuixPaper(d, false)], solucions: [dibuixPaper(d, true)], columnes: 1 };
+      }
+    });
 
     function pintarGraella() {
       const g = $('graella'); g.innerHTML = '';

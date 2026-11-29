@@ -43,3 +43,7 @@ La targeta «✏️ N'escric una» s'obre en una caixa de text. **L'app no corre
 ### Com fer-lo créixer
 
 Afegir paraules a `dibuix` (amb emoji) o a `escrites`, o un grup nou. Cada grup necessita almenys 2 paraules amb dibuix per sortir al Fàcil i al Mitjà.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `rimaPaper()`: la paraula de dalt (amb dibuix al Fàcil i al Mitjà) i les targetes per encerclar la que rima; al Difícil, «N'escric una altra: ____» (a les solucions, exemples del mateix grup). A les solucions es subratlla la part que rima. 10 paraules, 2 columnes. Consell: rimen des de la vocal forta. Amb passos per a «📘 Com es juga». Full de solucions a part.

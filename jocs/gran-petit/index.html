@@ -141,12 +141,20 @@
       .pregunta { font-size: clamp(1.6rem, 5vw, 2.8rem); }
       .fitxa { font-size: clamp(3rem, 13vw, 9rem); }
     }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    .fg-preg { text-align: center; font-weight: 800; font-size: 12pt; margin-bottom: 2mm; }
+    .fg-clau { padding: .3mm 2mm; border-radius: 2mm; border: .5mm solid #45D6E6; background: #EAFBFD; }
+    .fg .fu-op { min-width: 15mm; height: 11mm; font-size: 15pt; border-radius: 3mm; }
+    .fg-files .fg { display: flex; align-items: center; justify-content: center; gap: 10mm; }
+    .fg-files .fg-preg { margin: 0; min-width: 52mm; text-align: right; }
+    .fg-files .fu-tria { margin: 0; }
   </style>
 </head>
 <body>
   <nav class="barra-joc">
     <a href="../../">← Inici</a>
-    <h1>🔎 Gran o petit?</h1>
+    <h1>⚖️ Gran o petit?</h1>
   </nav>
 
   <main class="joc ple">
@@ -190,7 +198,7 @@
       </div>
 
       <p class="explica">10 preguntes. Llegeix bé la pregunta i toca el número que toca!</p>
-      <div class="comencar"><button class="btn" id="btn-comencar" type="button">Comença! 🔎</button></div>
+      <div class="comencar"><button class="btn" id="btn-comencar" type="button">Comença! ⚖️</button></div>
     </section>
 
     <!-- ================= JOC ================= -->
@@ -212,6 +220,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const PREGUNTES = 10;
@@ -285,6 +294,28 @@
       }
       return barrejar([...tots]);
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // 10 preguntes amb les xifres, quants números i què es busca triats (sense temps): s'encercla el número.
+    const NOM_XIFRES = { 1: '1 xifra', 2: '2 xifres', 3: '3 xifres' };
+    const NOM_MODE_GP = { gran: 'el més gran', petit: 'el més petit', barrejat: 'barrejat' };
+    function preguntaPaper(q) {
+      const bona = q.busca === 'gran' ? Math.max(...q.nums) : Math.min(...q.nums);
+      return `<div class="fg"><div class="fg-preg">Encercla el <span class="fg-clau">${q.busca === 'gran' ? '⬆️ més gran' : '⬇️ més petit'}</span></div>` +
+        '<div class="fu-tria">' + q.nums.map(v => `<span class="fu-op${v === bona ? ' bona' : ''}">${v}</span>`).join('') + '</div></div>';
+    }
+    Imprimir.preparar({
+      joc: 'gran-petit', titol: 'Gran o petit?', icona: '⚖️',
+      enunciat: 'Llegeix què has de buscar i encercla el número.',
+      passos: ['Llegeix si has de buscar el més gran o el més petit.', 'Compara els números: primer les centenes, després les desenes i després les unitats.', 'Encercla el número.'],
+      opcions: () => `${NOM_XIFRES[config.xifres]} · ${config.quants} números · ${NOM_MODE_GP[config.mode]}`,
+      generar: () => {
+        const qs = Array.from({ length: PREGUNTES }, () => ({
+          busca: config.mode === 'barrejat' ? (Math.random() < .5 ? 'gran' : 'petit') : config.mode,
+          nums: generarNumeros(config.quants) }));
+        return { exercicis: qs.map(preguntaPaper), solucions: qs.map(preguntaPaper), columnes: 1, classe: 'fg-files' };
+      }
+    });
 
     // ---------------- Pregunta ----------------
     function novaPregunta() {
@@ -387,7 +418,7 @@
       if (!Preferencies.errors()) {   // sense comptar: ni encerts, ni estrelles, ni rècord
         pintarDades();
         mostrar('🎉 Ronda acabada!', `Has fet les ${PREGUNTES} preguntes.`, 'guanyat');
-        Celebracio.gran({ titol: 'Ronda acabada!', emoji: '🔎', subtitol: `Has fet les ${PREGUNTES} preguntes.`, boto: 'Continuar' });
+        Celebracio.gran({ titol: 'Ronda acabada!', emoji: '⚖️', subtitol: `Has fet les ${PREGUNTES} preguntes.`, boto: 'Continuar' });
         return;
       }
       const clau = `appjocs.gran-petit.record.${config.xifres}.${config.quants}.${config.mode}.${config.temps}`;
@@ -398,7 +429,7 @@
       pintarDades();
       mostrar(encerts === PREGUNTES ? '🏆 Totes bé!' : '🎉 Ronda acabada!', `${encerts} de ${PREGUNTES} encerts${nouRecord && record !== null ? ' · Nou rècord!' : ''}`, 'guanyat');
       Celebracio.gran({
-        titol: encerts === PREGUNTES ? 'Totes bé!' : 'Ronda acabada!', emoji: encerts === PREGUNTES ? '🏆' : '🔎', estrelles,
+        titol: encerts === PREGUNTES ? 'Totes bé!' : 'Ronda acabada!', emoji: encerts === PREGUNTES ? '🏆' : '⚖️', estrelles,
         subtitol: `${encerts} de ${PREGUNTES} encerts`
           + (nouRecord ? (record !== null ? ' · 🏅 Nou rècord!' : '') : ` · Rècord: ${record}`),
         boto: 'Continuar',

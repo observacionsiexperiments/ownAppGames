@@ -222,6 +222,21 @@
       .op-tema { padding: .9em .4em; }
       .mostra .fitxa, .nuvol .fitxa { font-size: calc(var(--pz) * 1.1); }
     }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    .ff-tema { text-align: center; margin: 0 0 2mm; font-size: 13pt; font-weight: 800; }
+    .ff-tema b { padding: .5mm 3mm; border-radius: 2mm; background: #FFF1DE; border: .4mm solid #F2B56B; }
+    .ff-banc { display: flex; flex-wrap: wrap; justify-content: center; gap: 2mm; padding: 2mm; margin-bottom: 3mm; border: .4mm dashed #C9C0D9; border-radius: 3mm; }
+    .ff-banc span, .ff-nuvol span { display: inline-flex; align-items: center; gap: 1mm; padding: 1mm 3mm; border-radius: 2.5mm; border: .4mm solid #F2B56B; background: #FFF1DE; font-size: 12pt; font-weight: 800; }
+    .ff-banc i { font-style: normal; font-size: 15pt; }
+    .ff-capses { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3mm; }
+    .ff-capsa { border: .5mm solid #45D6E6; border-radius: 3mm; background: #FFFFFF; padding: 1.5mm 2.5mm 2.5mm; }
+    .ff-capsa.fora { border-color: #F29E9E; border-style: dashed; }
+    .ff-capsa h4 { margin: 0 0 1mm; text-align: center; font-size: 11pt; }
+    .ff-linia { height: 9mm; border-bottom: .4mm dashed #9A93B0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: .5mm; font-size: 11.5pt; font-weight: 800; color: #3E9A3A; }
+    .ff-nuvol { display: flex; flex-wrap: wrap; justify-content: center; gap: 3mm; }
+    .amb-solucions .ff-nuvol span.bona { outline: .8mm solid #3E9A3A; outline-offset: .8mm; background: #CAFFBF; border-color: #8ED98A; }
+    .ff-maj .ff-banc span, .ff-maj .ff-nuvol span, .ff-maj .ff-linia, .ff-maj .ff-tema b { text-transform: uppercase; }
   </style>
 </head>
 <body>
@@ -293,6 +308,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const TAULERS = 5;
@@ -369,6 +385,48 @@
       iniciarTemps();
     }
 
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // Camps: el tema, les paraules a dalt i les capses amb ratlles: s'escriu cada paraula a la seva capsa
+    // (Difícil: també la capsa «No hi pertany»). Famílies: un núvol de paraules; s'encerclen les de la família.
+    // Barrejat: un de cada, alternant. 3 taulers per fitxa.
+    function familiaPaper(m, d, sol) {
+      const maj = config.lletra === 'maj' ? ' ff-maj' : '';
+      if (m === 'families') return `<div class="${maj}"><p class="ff-tema">Família de <b>${format(d.base)}</b></p><div class="ff-nuvol">`
+        + d.paraules.map(w => `<span${w.bona ? ' class="bona"' : ''}>${format(w.p)}</span>`).join('') + '</div></div>';
+      const banc = '<div class="ff-banc">' + d.fitxes.map(f => `<span>${facil() && f.e ? `<i>${f.e}</i>` : ''}${format(f.p)}</span>`).join('') + '</div>';
+      const capses = d.totes.map((c, i) => {
+        const dins = d.fitxes.filter(f => f.capsa === i);
+        const linies = dins.map(f => `<div class="ff-linia">${sol ? format(f.p) : ''}</div>`).join('');
+        return `<div class="ff-capsa${c.fora ? ' fora' : ''}"><h4>${c.nom}</h4>${linies}</div>`;
+      }).join('');
+      return `<div class="${maj}"><p class="ff-tema"><b>${format(d.tema.nom)}</b></p>${banc}<div class="ff-capses" style="--n:${d.totes.length}">${capses}</div></div>`;
+    }
+    async function dadesFF() {
+      if (D) return;
+      D = await (await fetch('paraules.json')).json();
+      D.temes.forEach(t => t.camps.forEach(c => c.paraules.forEach(p => { const k = net(p.p); if (!ON.has(k)) ON.set(k, new Set()); ON.get(k).add(t.id); })));
+    }
+    Imprimir.preparar({
+      joc: 'families', titol: 'Paraules en família', icona: '🗂️',
+      enunciat: () => ({ camps: 'Escriu cada paraula a la capsa que li toca.', families: 'Encercla les paraules que són de la mateixa família.' })[config.mode]
+        || 'Escriu cada paraula a la seva capsa, o encercla les paraules de la mateixa família.',
+      passos: () => [
+        ...(config.mode !== 'families' ? ['Llegeix el tema i les paraules de dalt.', 'Pensa a quina capsa va cada una.' + (config.nivell === 'dificil' ? ' Compte: n\'hi ha que no són del tema (van a «No hi pertany»).' : ''), 'Escriu-la a la seva capsa i ratlla-la de dalt.'] : []),
+        ...(config.mode !== 'camps' ? ['A «Família de…», busca les paraules que vénen de la mateixa paraula: pa, panet, paner.', 'Encercla-les. Compte amb les que només s\'hi assemblen!'] : [])],
+      opcions: () => `${{ camps: 'Camps', families: 'Famílies', barrejat: 'Barrejat' }[config.mode]} · ${{ facil: 'Fàcil', mitja: 'Mitjà', dificil: 'Difícil' }[config.nivell]} · ${config.lletra === 'maj' ? 'MAJÚSCULA' : 'minúscula'}`,
+      generar: () => {
+        if (!D) { dadesFF().catch(() => {}); return { exercicis: ['Encara s\'estan carregant les paraules. Prem «🔄 Una altra» d\'aquí a un moment.'], solucions: [''], columnes: 1 }; }
+        temesUsats = new Set(); familiesUsades = new Set(); tradicioFeta = true; idx = 0;
+        const desfase = Math.random() < .5 ? 0 : 1;
+        const ts = [0, 1, 2].map(k => {
+          const m = config.mode === 'barrejat' ? ((k + desfase) % 2 ? 'families' : 'camps') : config.mode;
+          return { m, d: (m === 'camps' ? camps() : families()).dades };
+        });
+        return { exercicis: ts.map(t => familiaPaper(t.m, t.d, false)), solucions: ts.map(t => familiaPaper(t.m, t.d, true)), columnes: 1 };
+      }
+    });
+    dadesFF().catch(() => {});
+
     // ================= MODE CAMPS =================
     // Temes que es poden fer en aquest nivell
     function temesPossibles() {
@@ -416,6 +474,7 @@
 
       let fase = 'tema', errT = 0, triada = null, errP = new Map(), dites = 0, posades = 0;
       const pr = {
+        dades: { tema, totes, fitxes },
         iniciar() {
           $('enunciat').textContent = facil() ? 'De quin tema són aquests dibuixos?' : 'De quin tema són aquestes paraules?';
           const z = el('div', 'contingut'); $('zona').appendChild(z);
@@ -596,6 +655,7 @@
       ]);
       let botons = [];
       const pr = {
+        dades: { base, paraules },
         iniciar() {
           const en = $('enunciat'); en.innerHTML = '';
           en.append(el('span', '', 'Família de'), el('span', 'retol', format(base)));

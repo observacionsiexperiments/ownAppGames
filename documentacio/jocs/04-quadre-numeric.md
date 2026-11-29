@@ -1,4 +1,4 @@
-# 4. 🧩 El quadre numèric
+# 4. 💯 El quadre numèric
 
 [← Índex](../README.md) · Carpeta `jocs/quadre-numeric/` · Xifres
 
@@ -24,3 +24,9 @@ Capçalera (v0.44.0): com la resta de jocs, una sola fila amb el títol de la pa
 ## Contingut
 
 No té fitxer de contingut: els números i les formes es generen sols.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `figuraPaper()` i `quadrePaper()`: 6 figures en 2 columnes amb les caselles per escriure. Amb passos per a «📘 Com es juga». Full de solucions a part.
+
+Canvis v0.56.4: fitxa amb `creix: false` i caselles fins a 34 mm.

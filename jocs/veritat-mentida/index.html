@@ -195,6 +195,19 @@
       .tauler { align-content: center; }
       .imatge { --img: clamp(160px, min(34vh, 60vw), 420px); }
     }
+
+    /* Fitxa per imprimir (v0.56.3): dibuix · frase · Sí/No (o Veritat/Mentida) en una fila */
+    /* Columnes fixes (v0.56.5): dibuix · frase · resposta; a totes les files igual, res no es trepitja */
+    .fv { display: grid; grid-template-columns: 14mm minmax(0, 1fr) var(--resp, 34mm); align-items: center; gap: 4mm; }
+    .fv.llarg { --resp: 52mm; }
+    .fv-emoji { flex: none; width: 14mm; height: 14mm; display: grid; place-items: center; font-size: 24pt; border-radius: 3mm;
+      background: #FFFBF3; border: .4mm solid #EADFD2; }
+    .fv-cos { min-width: 0; display: flex; flex-direction: column; gap: 1.5mm; }
+    .fv-frase { font-size: 13pt; font-weight: 700; }
+    .fv-maj .fv-frase, .fv-maj .fv-corr { text-transform: uppercase; }
+    .fv-corr { font-size: 10.5pt; color: #6B6385; display: flex; gap: 2mm; align-items: flex-end; }
+    .fv-corr i { flex: 1; border-bottom: .4mm dashed #B9B2C9; min-height: 5mm; font-style: normal; color: #3E9A3A; font-weight: 700; }
+    .fv .fu-op { height: 9mm; }
   </style>
 </head>
 <body>
@@ -271,6 +284,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     // Les frases són a temes.json + temes/<tema>.json (fàcil d'ampliar sense tocar aquest fitxer).
     const $ = id => document.getElementById(id);
@@ -348,6 +362,31 @@
         : (t => t.elements.map(el => ({ el, tema: t })))(temes.find(t => t.id === config.tema));
       return barrejar(pool).slice(0, PREGUNTES);
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // 10 frases del tema i el nivell triats: s'encercla Sí/No (Veritat/Mentida). Al Difícil, si és mentida, s'escriu bé.
+    const NOM_NIV_VM = { facil: 'Fàcil', mitja: 'Mitjà', dificil: 'Difícil' };
+    function frasePaper(q, sol) {
+      const [si, no] = config.nivell === 'facil' ? ['Sí', 'No'] : ['Veritat', 'Mentida'];
+      let h = `<div class="fv${config.lletra === 'majuscula' ? ' fv-maj' : ''}${config.nivell === 'facil' ? '' : ' llarg'}"><span class="fv-emoji">${q.el.emoji || '❓'}</span><div class="fv-cos"><span class="fv-frase">${q.text}</span>`;
+      if (config.nivell === 'dificil') h += `<span class="fv-corr">Si és mentida, escriu-la bé: <i>${sol && !q.certa ? q.el.dificil.veritat : ''}</i></span>`;
+      return h + `</div><span class="fu-tria igual" style="--n:2"><span class="fu-op${q.certa ? ' bona' : ''}">${si}</span><span class="fu-op${q.certa ? '' : ' bona'}">${no}</span></span></div>`;
+    }
+    Imprimir.preparar({
+      joc: 'veritat-mentida', titol: 'Veritat o mentida?', icona: '✅',
+      enunciat: () => config.nivell === 'facil' ? 'Mira el dibuix i llegeix la frase. És el que es veu? Encercla Sí o No.' : 'Llegeix cada frase i encercla si és veritat o mentida.',
+      passos: () => ['Mira el dibuix.', 'Llegeix la frase a poc a poc.', config.nivell === 'facil' ? 'Si la frase diu el que es veu al dibuix, encercla «Sí»; si no, «No».' : 'Encercla «Veritat» o «Mentida».' + (config.nivell === 'dificil' ? ' Si és mentida, escriu-la ben dita a la ratlla.' : '')],
+      opcions: () => `${config.tema === 'barreja' ? '🎲 Barreja' : (t => t ? `${t.icona} ${t.nom}` : '')(temes.find(t => t.id === config.tema))} · ${NOM_NIV_VM[config.nivell]} · ${config.lletra === 'majuscula' ? 'MAJÚSCULA' : 'minúscula'}`,
+      generar: () => {
+        if (!temes.length) return { exercicis: ['Encara s\'estan carregant els temes. Prem «🔄 Una altra» d\'aquí a un moment.'], solucions: [''], columnes: 1 };
+        const qs = triarElements().map(({ el, tema }) => {
+          const certa = Math.random() < .5;
+          const text = config.nivell === 'facil' ? fraseFacil(tema, certa ? el : altreElement(tema, el)) : (config.nivell === 'mitja' ? el.mitja : el.dificil)[certa ? 'veritat' : 'mentida'];
+          return { el, certa, text };
+        });
+        return { exercicis: qs.map(q => frasePaper(q, false)), solucions: qs.map(q => frasePaper(q, true)), columnes: 1 };
+      }
+    });
 
     // ---------------- Pregunta ----------------
     // Fàcil: "Això és un gat." amb el nom de l'element (Sí) o d'un altre del mateix tema (No)

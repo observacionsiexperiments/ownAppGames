@@ -225,12 +225,21 @@
       .vis-img { max-height: clamp(70px, 24vh, 220px); }
       .vis-op { min-height: clamp(44px, 7vh, 70px); }
     }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    .fcp-escriu { display: flex; flex-direction: column; gap: 2mm; }
+    .fcp-def { font-size: 12pt; font-style: italic; color: #6B6385; }
+    .fcp-fila { display: flex; align-items: center; gap: 3mm; font-size: 14pt; font-weight: 800; }
+    .fcp-peca { padding: 1.5mm 4mm; border-radius: 2.5mm; border: .4mm solid #F2B56B; background: #FFF1DE; }
+    .fcp-linia { min-width: 40mm; height: 9mm; border-bottom: .5mm dashed #45D6E6; display: flex; align-items: flex-end; justify-content: center; color: #3E9A3A; }
+    .fcp-vis img { display: block; width: 100%; max-height: 32mm; object-fit: contain; margin-bottom: 2mm; }
+    .fcp-maj .fcp-fila, .fcp-maj .fu-op { text-transform: uppercase; }
   </style>
 </head>
 <body>
   <nav class="barra-joc">
     <a href="../../">← Inici</a>
-    <h1>🧩 Paraules compostes</h1>
+    <h1>🔗 Paraules compostes</h1>
   </nav>
 
   <main class="joc ple">
@@ -268,7 +277,7 @@
           <button type="button" data-v="min" aria-pressed="false">minúscula</button>
         </div>
       </div>
-      <div class="comencar"><button class="btn" id="btn-comencar" type="button">Comença! 🧩</button></div>
+      <div class="comencar"><button class="btn" id="btn-comencar" type="button">Comença! 🔗</button></div>
     </section>
 
     <!-- ================= JOC ================= -->
@@ -292,6 +301,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const config = { nivell: 'facil', quantes: 2, temps: 0, lletra: 'maj' };
@@ -396,6 +406,49 @@
     }
 
     // ---------------- Fàcil i Mitjà: peces de trencaclosques ----------------
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // Fàcil i Mitjà: taulers d'unir peces amb línies (2 de 5) · Difícil: la definició i una part, s'escriu l'altra ·
+    // Visual: el dibuix i 3 paraules per encerclar. Sense temps.
+    const NOM_NIV_CP = { facil: 'Fàcil', mitja: 'Mitjà', dificil: 'Difícil · escriu la part que falta', visual: 'Visual · mira el dibuix' };
+    function compostaPaper(q, sol) {
+      const maj = config.lletra === 'maj' ? ' fcp-maj' : '';
+      if (q.tipus === 'tauler') {
+        return Imprimir.uneix(q.tria.map(p => format(p.parts[0])), q.ordre.map(i => format(q.tria[i].parts[1])), q.tria.map((_, i) => q.ordre.indexOf(i)), sol, { maj: !!maj });
+      }
+      if (q.tipus === 'escriu') {
+        const parts = q.p.parts.map((x, k) => k === q.falta ? `<span class="fcp-linia">${sol ? format(x) : ''}</span>` : `<span class="fcp-peca">${format(x)}</span>`);
+        return `<div class="fcp-escriu${maj}"><span class="fcp-def">${q.p.definicio}</span><div class="fcp-fila">${parts[0]} + ${parts[1]}</div></div>`;
+      }
+      return `<div class="fcp-vis${maj}"><img src="${q.p.imatge}" alt=""><div class="fu-tria">` + q.opcions.map(o => `<span class="fu-op${o === q.p ? ' bona' : ''}">${format(o.paraula)}</span>`).join('') + '</div></div>';
+    }
+    async function dadesCP() {
+      if (DADES) return;
+      const r = await fetch('paraules.json'); DADES = await r.json();
+      DADES.paraules.forEach(p => VALIDES.add(p.parts.join('|')));
+      DADES.evitar.forEach(w => VALIDES.add('evitar:' + w));
+      VISUAL = (DADES.visual || []).map(v => ({ ...DADES.paraules.find(p => p.paraula === v.paraula), imatge: v.imatge })).filter(v => v.parts);
+    }
+    Imprimir.preparar({
+      joc: 'compostes', titol: 'Paraules compostes', icona: '🔗',
+      enunciat: () => ({ dificil: 'Llegeix la definició i escriu la part que falta de la paraula composta.', visual: 'Mira el dibuix i encercla la paraula composta que diu.' })[config.nivell]
+        || 'Uneix amb una línia les dues peces que formen una paraula composta: renta + plats = rentaplats.',
+      passos: () => config.nivell === 'visual' ? ['Mira el dibuix: hi ha dues coses que fan una paraula.', 'Llegeix les tres paraules.', 'Encercla la que diu el dibuix.']
+        : config.nivell === 'dificil' ? ['Llegeix la definició: de què parla?', 'Mira la part que ja hi és.', 'Escriu la part que falta a la ratlla.']
+        : ['Llegeix una peça de l\'esquerra.', 'Busca a la dreta la peça que hi enganxa per fer una paraula: renta + plats.', 'Uneix-les amb una línia.'],
+      opcions: () => `${NOM_NIV_CP[config.nivell]} · ${config.lletra === 'maj' ? 'MAJÚSCULA' : 'minúscula'}`,
+      generar: () => {
+        if (!DADES) { dadesCP().catch(() => {}); return { exercicis: ['Encara s\'estan carregant les paraules. Prem «🔄 Una altra» d\'aquí a un moment.'], solucions: [''], columnes: 1 }; }
+        usades = new Set();
+        let qs, cols = 1;
+        if (config.nivell === 'dificil') qs = Array.from({ length: 10 }, () => ({ tipus: 'escriu', p: agafar(1, false).tria[0], falta: Math.random() < .5 ? 0 : 1 }));
+        else if (config.nivell === 'visual') {
+          qs = barrejar(VISUAL).slice(0, 10).map(p => ({ tipus: 'visual', p, opcions: barrejar([p, ...falses(p)]) })); cols = 2;
+        } else qs = [0, 1].map(() => { const a = agafar(5, false); return { tipus: 'tauler', tria: a.tria, ordre: barrejar(a.tria.map((_, i) => i)) }; });
+        return { exercicis: qs.map(q => compostaPaper(q, false)), solucions: qs.map(q => compostaPaper(q, true)), columnes: cols };
+      }
+    });
+    dadesCP().catch(() => {});
+
     function puzzle(n) {
       const facil = n === 1 && config.nivell === 'facil';
       const t = agafar(n, facil);
@@ -780,7 +833,7 @@
         subtitol += nou ? (record !== null ? ' · 🏅 Nou rècord!' : '') : ` · Rècord: ${record}`;
       } else { titol = 'Partida acabada!'; subtitol = `Has fet ${total} ${que}.`; }
       mostrar('🎉 ' + titol, subtitol, 'guanyat');
-      Celebracio.gran({ titol, subtitol, emoji: nets === total ? '🏆' : '🧩', estrelles });
+      Celebracio.gran({ titol, subtitol, emoji: nets === total ? '🏆' : '🔗', estrelles });
     }
 
     // ---------------- Dades i missatges ----------------

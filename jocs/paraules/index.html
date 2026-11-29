@@ -156,6 +156,15 @@
       #op-sillabes button { padding: 4px 2px; }
       #op-sillabes button small { font-size: .7rem; }
     }
+
+    /* Fitxa per imprimir (v0.56.3): la paraula a l'esquerra i els quatre dibuixos a la dreta */
+    .fl { display: flex; align-items: center; justify-content: space-between; gap: 6mm; }
+    .fl-par { font-size: 17pt; font-weight: 800; letter-spacing: .3mm; }
+    .fl-par i { font-style: normal; color: #B9B2C9; margin: 0 1mm; }
+    .fl-dib { display: flex; gap: 3mm; flex: none; }
+    .fl-dib span { display: grid; place-items: center; width: 13mm; height: 13mm; font-size: 20pt; border-radius: 3mm;
+      border: .4mm solid #F2B56B; background: #FFF1DE; }
+    .amb-solucions .fl-dib span.bona { outline: .8mm solid #3E9A3A; outline-offset: .6mm; background: #CAFFBF; border-color: #8ED98A; }
   </style>
 </head>
 <body>
@@ -228,6 +237,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const PARAULES_PER_RONDA = 10;
@@ -327,6 +337,26 @@
       encongir(.3);
     }
     addEventListener('resize', () => { if (!$('pantalla-joc').hidden && actual) ajustarParaula(); });
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // 10 paraules amb les síl·labes, la lletra i el nivell triats; s'encercla el dibuix. Sense veu.
+    const NOM_SIL = { curtes: 'Curtes', '1': '1 síl·laba', '2': '2 síl·labes', '3': '3 síl·labes', '4': '4 o més síl·labes', tot: 'Totes' };
+    function paraulaPaper(q) {
+      const par = q.p.sillabes.map(x => config.lletra === 'maj' ? x.toUpperCase() : x.toLowerCase()).join('<i>·</i>');
+      return `<div class="fl"><span class="fl-par">${par}</span><span class="fl-dib">` +
+        q.ops.map(o => `<span class="${o === q.p ? 'bona' : ''}">${o.emoji}</span>`).join('') + '</span></div>';
+    }
+    Imprimir.preparar({
+      joc: 'paraules', titol: 'Llegeix i tria', icona: '📖',
+      enunciat: 'Llegeix la paraula i encercla el dibuix que hi correspon.',
+      passos: ['Llegeix la paraula a poc a poc, tros a tros (síl·laba a síl·laba).', 'Mira els quatre dibuixos.', 'Encercla el dibuix de la paraula que has llegit.'],
+      consell: 'Es pot picar de mans a cada síl·laba mentre es llegeix.',
+      opcions: () => `${NOM_SIL[config.sillabes]} · ${config.lletra === 'maj' ? 'MAJÚSCULA' : 'minúscula'} · ${config.nivell === 'facil' ? 'Fàcil' : 'Difícil'}`,
+      generar: () => {
+        const qs = barrejar(candidates()).slice(0, PARAULES_PER_RONDA).map(p => ({ p, ops: barrejar([p, ...distractors(p)]) }));
+        return { exercicis: qs.map(paraulaPaper), solucions: qs.map(paraulaPaper), columnes: 1 };
+      }
+    });
 
     // ---------------- Distractors ----------------
     // Fàcil: a l'atzar. Difícil: paraules que s'assemblen (mateixa primera síl·laba, primera lletra, última síl·laba…)

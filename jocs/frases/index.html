@@ -142,12 +142,20 @@
       main.joc .inici .comencar { margin: 6px 0 2px; }
       #op-tema { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    .ffr-peces { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.5mm; }
+    .ffr-peca { display: flex; flex-direction: column; align-items: center; gap: 1mm; }
+    .ffr-peca span { padding: 1.2mm 3.5mm; border-radius: 2.5mm; border: .4mm solid #F2B56B; background: #FFF1DE; font-size: 13pt; font-weight: 800; }
+    .ffr-peca i { width: 7mm; height: 7mm; border: .4mm dashed #45D6E6; border-radius: 1.5mm; background: #FFFFFF; display: grid; place-items: center; font-style: normal; font-size: 11pt; font-weight: 800; color: #3E9A3A; }
+    .ffr-linia { margin-top: 3mm; min-height: 10mm; border-bottom: .5mm dashed #9A93B0; display: flex; align-items: flex-end; padding: 0 2mm .8mm; font-size: 13pt; font-weight: 700; color: #3E9A3A; }
+    .ffr-alt { font-size: 9.5pt; color: #3E9A3A; margin-top: 1mm; }
   </style>
 </head>
 <body>
   <nav class="barra-joc">
     <a href="../../">← Inici</a>
-    <h1>🧱 Frases desordenades</h1>
+    <h1>💬 Frases desordenades</h1>
   </nav>
 
   <main class="joc ple">
@@ -165,7 +173,7 @@
           <button type="button" data-v="dificil" aria-pressed="false">Difícil<small>de 7 a 10, sense majúscula</small></button>
         </div>
       </div>
-      <div class="comencar"><button class="btn" id="btn-comencar" type="button">Comença! 🧱</button></div>
+      <div class="comencar"><button class="btn" id="btn-comencar" type="button">Comença! 💬</button></div>
     </section>
 
     <!-- ================= JOC ================= -->
@@ -195,6 +203,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const RONDES = 10;
@@ -249,6 +258,33 @@
       window.scrollTo({ top: 0 });
       novaFrase();
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // Les paraules barrejades, amb una caseta a sota per numerar-les en ordre, i una ratlla per escriure la frase.
+    // Al full de solucions, els números i la frase (i les altres maneres bones de dir-la). 6 frases (Difícil: 5).
+    function frasePaper(f, sol) {
+      const propis = nomsPropis(f);
+      const ws = paraules(f.f);
+      const veure = (w, i) => propis.has(w) ? w : (i === 0 && config.nivell !== 'dificil') ? w : minus(w);
+      const versions = [f.f, ...(f.alt || [])].map(v => paraules(v).map(w => w.toLocaleLowerCase('ca')));
+      const bona = o => versions.some(v => v.length === o.length && v.every((w, k) => w === ws[o[k]].toLocaleLowerCase('ca')));
+      let ordre = ws.map((_, i) => i);
+      for (let k = 0; k < 30; k++) { ordre = barrejar(ws.map((_, i) => i)); if (!bona(ordre)) break; }
+      return { ordre, html: s2 => '<div class="ffr-peces">' + ordre.map(i => `<span class="ffr-peca"><span>${veure(ws[i], i)}</span><i>${s2 ? i + 1 : ''}</i></span>`).join('') + '</div>'
+        + `<div class="ffr-linia">${s2 ? f.f : ''}</div>` + (!s2 && ws.length > 6 ? '<div class="ffr-linia"></div>' : '') + (s2 && f.alt && f.alt.length ? `<div class="ffr-alt">També està bé: ${f.alt.join(' · ')}</div>` : '') };
+    }
+    Imprimir.preparar({
+      joc: 'frases', titol: 'Frases desordenades', icona: '💬',
+      enunciat: 'Posa les paraules en ordre: numera-les i escriu la frase a la ratlla. No t\'oblidis del punt!',
+      passos: ['Llegeix totes les paraules.', 'Busca quina va primer' + ' (si en té, la de la majúscula) i posa-hi un 1 a sota; després el 2, el 3…', 'Escriu la frase sencera a la ratlla, amb majúscula al principi i punt al final.', 'Torna-la a llegir: té sentit?'],
+      opcions: () => `${config.tema === 'barreja' ? '🎲 Barreja' : (D ? (t => `${t.e} ${t.nom}`)(D.temes.find(t => t.id === config.tema) || D.temes[0]) : '')} · ${{ facil: 'Fàcil', mitja: 'Mitjà', dificil: 'Difícil' }[config.nivell]}`,
+      generar: () => {
+        if (!D) { carregar().catch(() => {}); return { exercicis: ['Encara s\'estan carregant les frases. Prem «🔄 Una altra» d\'aquí a un moment.'], solucions: [''], columnes: 1 }; }
+        const temes = config.tema === 'barreja' ? D.temes.map(t => t.id) : [config.tema];
+        const fs = barrejar(temes.flatMap(t => D.frases[t][config.nivell])).slice(0, config.nivell === 'dificil' ? 5 : 6).map(f => frasePaper(f));
+        return { exercicis: fs.map(x => x.html(false)), solucions: fs.map(x => x.html(true)), columnes: 1 };
+      }
+    });
 
     // ---------------- Una frase ----------------
     // Paraules que porten majúscula pròpia (noms de lloc i de persona): les que van en majúscula enmig d'alguna versió
@@ -490,7 +526,7 @@
         subtitol += nou ? (record !== null ? ' · 🏅 Nou rècord!' : '') : ` · Rècord: ${record}`;
       } else { titol = 'Partida acabada!'; subtitol = `Has ordenat ${n} frases.`; }
       mostrar('🎉 ' + titol, subtitol, 'guanyat');
-      Celebracio.gran({ titol, subtitol, emoji: nets === n ? '🏆' : '🧱', estrelles });
+      Celebracio.gran({ titol, subtitol, emoji: nets === n ? '🏆' : '💬', estrelles });
     }
 
     // ---------------- Dades i missatges ----------------

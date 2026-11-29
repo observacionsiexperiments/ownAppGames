@@ -39,3 +39,7 @@ Ara n'hi ha 201. Les síl·labes se separen amb un guionet: el joc fa servir el 
 
 - Afegeix la paraula a la llista del seu nombre de síl·labes, amb les síl·labes separades per guionets.
 - Separació normativa de l'IEC. Evita paraules amb hiatus dubtosos o amb ela geminada (l·l), que confonen en comptar.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `picaPaper()`: la paraula, rodones per pintar (una per síl·laba) i números per encerclar. Una columna. Amb passos per a «📘 Com es juga». Full de solucions a part.

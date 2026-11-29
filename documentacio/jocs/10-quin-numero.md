@@ -27,3 +27,11 @@ Ronda: 3 estrelles amb 9 o més a la primera. Contrarellotge: 3 estrelles amb 15
 ## Contingut
 
 No té fitxer de contingut: les operacions es generen sense negatius, amb divisions exactes i sense repetir l'anterior.
+
+## Fitxa per imprimir (v0.56.0)
+
+Botó «🖨️ Fitxa per imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`): una ronda de 10 operacions amb el nivell, les operacions i què s'endevina triats. Fàcil i Mitjà: les 3 o 4 opcions per encerclar (les mateixes trampes del joc); Difícil: casella per escriure. Contrarellotge i Lliure fan una ronda (`opPaper()`). Full de solucions a part.
+
+Canvis v0.56.3: una columna en files (`.fq-files`), passos de «Com es juga», fins a 20 fitxes de cop.
+
+Canvis v0.56.4: a la fitxa, l'operació no es parteix en dues línies.

@@ -4,9 +4,11 @@
 //   Celebracio.gran({ titol, subtitol, estrelles: 1..3, emoji, enTancar, tornar, inici })
 //                                   → pantalla de premi: confeti, trofeu, estrelles i so (joc acabat).
 //                                     Amb js/preferencies.js: afegeix el nom al títol i, si no es compten
-//                                     errors, no mostra estrelles. Dos botons: "🔁 Tornar a jugar" (crida
+//                                     errors, no mostra estrelles. Botons: "🔁 Tornar a jugar" (crida
 //                                     `tornar` o, si no n'hi ha, prem #btn-comencar / #btn-nova del joc: mateixes
-//                                     opcions) i "🏠 Menú principal" (enllaç a `inici`, per defecte ../../).
+//                                     opcions), "⚙️ Opcions del joc" (v0.56.1: prem #btn-nova / #btn-nou, que torna a
+//                                     la pantalla d'opcions; només si el joc en té) i "🏠 Anar a l'inici" (enllaç a
+//                                     `inici`, per defecte ../../).
 //
 // Respecta "reduir moviment" del sistema (menys animació). El so es pot silenciar amb
 // localStorage 'appjocs.so' = 'no'.
@@ -120,7 +122,8 @@
         <p class="cel-subtitol"></p>
         <div class="cel-botons">
           <button type="button" class="btn cel-boto cel-tornar">🔁 Tornar a jugar</button>
-          <a class="cel-menu" href="${inici}">🏠 Menú principal</a>
+          ${botoOpcions() ? '<button type="button" class="cel-menu cel-opcions">⚙️ Opcions del joc</button>' : ''}
+          <a class="cel-menu" href="${inici}">🏠 Anar a l'inici</a>
         </div>
       </div>`;
     fons.querySelector('.cel-trofeu').textContent = emoji;
@@ -133,7 +136,13 @@
     // darrera resposta no ha de saltar-se la pantalla de premi)
     const obertA = performance.now();
     const massaAviat = () => performance.now() - obertA < 900;
-    fons.querySelector('.cel-menu').addEventListener('click', e => { if (massaAviat()) e.preventDefault(); });
+    fons.querySelector('a.cel-menu').addEventListener('click', e => { if (massaAviat()) e.preventDefault(); });
+    const bOpc = fons.querySelector('.cel-opcions');
+    if (bOpc) bOpc.addEventListener('click', () => {
+      if (massaAviat()) return;
+      tancarGran(); enTancar && enTancar();
+      const b = botoOpcions(); if (b) b.click();
+    });
     boto_.addEventListener('click', () => {
       if (massaAviat()) return;
       tancarGran(); enTancar && enTancar();
@@ -144,6 +153,12 @@
     setTimeout(() => boto_.focus(), 900);
     so('gran');
     if (!menysMoviment()) confeti(fons.querySelector('.cel-confeti'));
+  }
+
+  // El botó del joc que torna a la pantalla d'opcions (si el joc en té)
+  function botoOpcions() {
+    if (!document.querySelector('main .inici')) return null;
+    return document.getElementById('btn-nova') || document.getElementById('btn-nou');
   }
 
   function tancarGran() {

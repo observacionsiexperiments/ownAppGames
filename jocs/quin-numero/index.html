@@ -185,6 +185,11 @@
       .cartes { --carta: clamp(52px, 19vw, 92px); align-self: center; }
       .opcio { font-size: clamp(1.5rem, 8vw, 2.4rem); min-height: clamp(56px, 10vh, 96px); }
     }
+    /* Fitxa: una operació per fila (operació a l'esquerra, opcions a la dreta) */
+    .fq-files .fu-cos { display: flex; align-items: center; justify-content: center; gap: 12mm; }
+    .fq-files .fq-tria { margin-top: 0; }
+    /* L'operació mai no es parteix: si no hi cap, la fitxa es fa més petita (v0.56.4) */
+    .fq-files .fu-fila { flex-wrap: nowrap; }
   </style>
 </head>
 <body>
@@ -269,6 +274,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const RONDA = 10, CONTRA_S = 60;
@@ -357,6 +363,37 @@
       }
       return { a: 2, s: '+', b: 3, c: 5, amagat: 2, valor: 5 };
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.0) ----------------
+    // Una ronda de 10 amb les opcions triades. Fàcil i Mitjà: s'encercla el número entre 3 o 4 (com a la pantalla);
+    // Difícil: s'escriu. Contrarellotge i Lliure fan una ronda.
+    const SIGNE_TEXT = { '+': '+', '−': '−', '×': '×', '÷': ':' };
+    function opPaper(o, sol) {
+      const vals = [o.a, o.s, o.b, '=', o.c], pos = [0, 2, 4][o.amagat];
+      let h = '<div class="fu-fila">' + vals.map((v, i) => i === pos
+        ? `<span class="fu-casella">${sol ? v : ''}</span>`
+        : `<span class="fu-carta${i === 1 || i === 3 ? ' signe' : ''}">${i === 1 ? SIGNE_TEXT[v] || v : v}</span>`).join('') + '</div>';
+      if (o.tria) h += '<div class="fu-tria fq-tria">' + o.tria.map(v => `<span class="fu-op${v === o.valor ? ' bona' : ''}">${v}</span>`).join('') + '</div>';
+      return h;
+    }
+    const NOM_NIVELL = { facil: 'Fàcil (fins a 10)', mitja: 'Mitjà (fins a 20)', dificil: 'Difícil (fins a 100)' };
+    Imprimir.preparar({
+      joc: 'quin-numero', titol: 'Quin número falta?', icona: '🧮',
+      enunciat: () => config.nivell === 'dificil' ? 'Escriu el número que falta a la casella.' : 'Quin número falta? Encercla\'l entre els de sota i escriu-lo a la casella.',
+      passos: () => ['Llegeix l\'operació: hi falta un número (la casella buida).', config.nivell === 'dificil' ? 'Pensa quin número hi va i escriu-lo a la casella.' : 'Pensa quin número hi va, encercla\'l entre els de sota i escriu-lo a la casella.', 'Comprova-ho: torna a llegir l\'operació amb el número posat.'],
+      consell: 'Per trobar el número que falta d\'una suma, es pot comptar endavant des del número que hi ha fins al resultat.',
+      opcions: () => `${NOM_NIVELL[config.nivell]} · ${config.ops.join(' ')} · ${config.que === 'resultat' ? 'el resultat' : 'qualsevol número'}`,
+      generar: () => {
+        anterior = null;
+        const ops = Array.from({ length: RONDA }, () => {
+          op = generar();
+          if (config.nivell !== 'dificil') op.tria = barrejar([op.valor, ...trampes()]);
+          return op;
+        });
+        op = null;
+        return { exercicis: ops.map(o => opPaper(o, false)), solucions: ops.map(o => opPaper(o, true)), columnes: 1, classe: 'fq-files' };
+      }
+    });
 
     // ---------------- Comencem? (apareixen els números) ----------------
     $('btn-gira').addEventListener('click', gira);

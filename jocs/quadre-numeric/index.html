@@ -166,12 +166,19 @@
     .cap-joc .btn { flex: none; margin-left: auto; white-space: nowrap; }
     @media (max-height: 500px) { .cap-joc h2 { font-size: .8rem; padding: 2px 8px; } }
     @media (orientation: portrait) and (max-width: 600px) { .cap-joc h2 { display: none; } .cap-joc .progres { display: none; } }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    .fq { display: grid; gap: 1.5mm; justify-content: center; --m: min(34mm, calc((100cqi - 4 * 1.5mm) / 5)); }
+    .fq > span { width: var(--m); height: var(--m); min-width: 0; padding: 0; font-size: calc(var(--m) * .4); border-radius: 2mm; }
+    .fq .fq-donat { display: grid; place-items: center; font-weight: 900; background: #FFFBF3; border: .6mm solid #3B3355; }
+    .fq .fq-fora { display: grid; place-items: center; color: #B9B2C9; border: .5mm solid #EADFD2;
+      background: repeating-linear-gradient(45deg, #F4F1EC 0 1.5mm, #FFFFFF 1.5mm 3mm); }
   </style>
 </head>
 <body>
   <nav class="barra-joc">
     <a href="../../">← Inici</a>
-    <h1>🧩 El quadre numèric</h1>
+    <h1>💯 El quadre numèric</h1>
   </nav>
 
   <main class="joc ple">
@@ -196,7 +203,7 @@
       </div>
 
       <p class="explica">Imagina la taula del 100: cada fila és una desena (1–10, 11–20, 21–30…). Faràs 5 números.</p>
-      <div class="comencar"><button class="btn" id="btn-comencar" type="button">Comença! 🧩</button></div>
+      <div class="comencar"><button class="btn" id="btn-comencar" type="button">Comença! 💯</button></div>
     </section>
 
     <!-- ================= JOC ================= -->
@@ -229,6 +236,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const NUMEROS_PER_RONDA = 5;
@@ -287,6 +295,42 @@
       mostrar(`El número és el ${donat}`, 'Omple les caselles del voltant.');
       dibuixar();
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // 5 trossos de la taula del 100 amb la forma triada (mateixes regles que el joc).
+    function figuraPaper() {
+      const forats = forma === 'creu' ? CREU : forma === 'quadrat' ? QUADRAT : figuraAleatoria();
+      let n;
+      for (let intent = 0; intent < 200; intent++) {
+        n = 1 + Math.floor(Math.random() * 100);
+        const fora = forats.filter(([dr, dc]) => valorA(n, dr, dc) === null).length;
+        if (fora <= 2 && forats.length - fora - 1 >= 3) break;
+      }
+      return forats.map(([dr, dc]) => ({ dr, dc, valor: valorA(n, dr, dc), donat: dr === 0 && dc === 0 }));
+    }
+    function quadrePaper(cs, sol) {
+      const rMin = Math.min(...cs.map(c => c.dr)), cMin = Math.min(...cs.map(c => c.dc));
+      const files = Math.max(...cs.map(c => c.dr)) - rMin + 1, cols = Math.max(...cs.map(c => c.dc)) - cMin + 1;
+      let h = `<div class="fq" style="grid-template-columns:repeat(${cols}, var(--m))">`;
+      for (let r = 0; r < files; r++) for (let c = 0; c < cols; c++) {
+        const x = cs.find(k => k.dr - rMin === r && k.dc - cMin === c);
+        if (!x) h += '<span></span>';
+        else if (x.valor === null) h += '<span class="fq-fora">✕</span>';
+        else if (x.donat) h += `<span class="fq-donat">${x.valor}</span>`;
+        else h += `<span class="fu-casella">${sol ? x.valor : ''}</span>`;
+      }
+      return h + '</div>';
+    }
+    Imprimir.preparar({
+      joc: 'quadre-numeric', titol: 'El quadre numèric', icona: '💯',
+      enunciat: 'Cada tros és de la taula del 100. A partir del número que hi ha, escriu els que falten. ✕ = fora de la taula.',
+      passos: ['A la taula del 100, el de la dreta és un més (+1) i el de l\'esquerra, un menys (−1).', 'El de sota és deu més (+10) i el de sobre, deu menys (−10).', 'A partir del número que hi ha, escriu els que falten. ✕ vol dir que allà ja no hi ha taula.'],
+      opcions: () => NOMS[forma],
+      generar: () => {
+        const fs = Array.from({ length: NUMEROS_PER_RONDA + 1 }, figuraPaper);
+        return { exercicis: fs.map(f => quadrePaper(f, false)), solucions: fs.map(f => quadrePaper(f, true)), columnes: 2, creix: false };
+      }
+    });
 
     // ---------------- Inici ----------------
     $('formes').addEventListener('click', e => {

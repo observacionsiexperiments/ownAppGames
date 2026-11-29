@@ -1,4 +1,4 @@
-# 22. 🧱 Frases desordenades
+# 22. 💬 Frases desordenades
 
 [← Índex](../README.md) · Carpeta `jocs/frases/` · Lletres
 
@@ -43,3 +43,7 @@ Les paraules d'una frase surten barrejades en fitxes i cal posar-les en ordre a 
 ### Com fer-lo créixer
 
 Afegir frases a la llista del tema i el nivell. Un tema nou: afegir-lo a `temes` i crear `frases.<id>` amb els tres nivells (10 frases o més cadascun); la pantalla d'inici el mostra sola.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `frasePaper()`: les paraules barrejades (mai en un ordre bo), cada una amb una caseta per numerar-la, i una ratlla per escriure la frase (dues si té més de 6 paraules). Solucions: els números, la frase i «També està bé: …» (`alt`). 6 frases (Difícil: 5), una columna. Amb passos per a «📘 Com es juga». Full de solucions a part.

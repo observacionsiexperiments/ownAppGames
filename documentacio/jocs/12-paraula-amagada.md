@@ -36,3 +36,7 @@ Un sol fitxer, `dades.json`:
 
 - **Una paraula nova:** afegeix-la a `paraules`. El nivell surt sol de la llargada. Totes les seves lletres han de tenir dibuix a l'abecedari (À compta com A, Ç com C). No hi ha W ni Y.
 - **Un dibuix nou per a una lletra:** afegeix `[emoji, nom]` a la lletra, fins a 4. Ha de ser un dibuix clar i el nom ha de començar per aquella lletra (també de so).
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). L'abecedari de dibuixos de la fitxa va a l'enunciat (`taulaPaper()`, `.fpa-abc`, 13 columnes) i cada paraula són els dibuixos amb les caselles a sota (`paraulaPaper()`). 2 columnes al Fàcil; si no, 1. Cada fitxa té el seu abecedari (l'enunciat es calcula després de generar). Amb passos per a «📘 Com es juga». Full de solucions a part.

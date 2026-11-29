@@ -1,4 +1,4 @@
-# 18. 🧩 Paraules compostes
+# 18. 🔗 Paraules compostes
 
 [← Índex](../README.md) · Carpeta `jocs/compostes/` · Lletres
 
@@ -58,3 +58,7 @@ Les parts sempre s'escriuen sense guionet: «gira-sol» té les parts `gira` i `
 - **Un dibuix nou:** la paraula ha de ser també a `paraules`. Les imatges es generen amb el prompt de `imatges/PROMPT-IMATGES.md` (900 × 300, ceres, sense text). Claude les retalla, les passa a WebP i treu els accents del nom del fitxer (`capgròs.png` → `capgros.webp`), i després s'afegeixen a `visual`.
 - **Substituir dibuixos:** l'app guarda les imatges al dispositiu. Si se substitueixen, cal canviar `?v=3` per `?v=4` a totes les rutes de `visual`.
 - Les paraules compostes també les fa servir **Busca l'intrús**.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `compostaPaper()`. Fàcil i Mitjà: 2 taulers d'uneix de 5 peces (`Imprimir.uneix`). Difícil: la definició, una part i la ratlla per a l'altra (10). Visual: el dibuix i 3 paraules per encerclar (10, 2 columnes). Amb passos per a «📘 Com es juga». Full de solucions a part.

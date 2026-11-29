@@ -39,3 +39,7 @@ const PARAULES = [
 ### Paraules llargues
 
 La paraula ha de cabre en una línia: el joc redueix la lletra (`--escala`) fins que hi cap. Si quedaria massa petita (per sota del 72 %), la parteix en dues línies (`.linia`), la primera amb la meitat de les síl·labes, i torna a ajustar la mida.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). Llegeix i tria: `paraulaPaper()`, una fila per exercici (la paraula i 4 dibuixos per encerclar), una columna. Amb passos per a «📘 Com es juga». Full de solucions a part.

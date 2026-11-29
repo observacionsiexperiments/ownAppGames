@@ -331,6 +331,19 @@ html[data-tema="fosc"] :is(.btn, .boto, .botons-peu button, .ajudes button):disa
   color: var(--text); text-decoration: none; background: var(--superficie); border: 2px solid var(--c-info-vora); box-shadow: var(--ombra);
 }
 .cel-menu:hover { background: var(--c-info); color: var(--tinta); }
+button.cel-menu { font: inherit; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+/* Pantalles baixes (mòbil apaïsat): trofeu i botons més petits, els tres botons en una fila (v0.56.1) */
+@media (max-height: 500px) {
+  .cel-targeta { width: min(620px, 100%); padding: 14px 16px 14px; }
+  .cel-trofeu { width: 76px; height: 76px; font-size: 3rem; margin: -44px auto 2px; }
+  .cel-titol { margin: 2px 0; font-size: 1.5rem; }
+  .cel-estrelles { margin: 2px 0 4px; } .cel-e { font-size: 1.9rem; }
+  .cel-subtitol { margin: 0 0 8px; font-size: 1rem; }
+  .cel-botons { flex-wrap: nowrap; gap: 8px; }
+  .cel-boto { font-size: 1rem; padding: 8px 16px; white-space: nowrap; }
+  .cel-menu { font-size: .95rem; padding: 7px 12px; white-space: nowrap; }
+  button.cel-menu { font-size: .95rem; }
+}
 @keyframes cel-apareix { from { opacity: 0; } }
 @keyframes cel-entra { from { transform: scale(.6) translateY(40px); opacity: 0; } }
 @keyframes cel-trofeu { 0% { transform: scale(0) rotate(-30deg); } 60% { transform: scale(1.15) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
@@ -923,4 +936,162 @@ html[data-tema="fosc"] .gat-passeja .gp-gat svg { filter: drop-shadow(0 0 1.2px 
   .gat-passeja .gp-gat, .gat-passeja .gp-cos { animation: none; }
   .gat-passeja .gp-miau { animation: none; opacity: 1; }
   @keyframes gp-quiet { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
+}
+
+/* ─── Fitxes per imprimir (v0.56.0, js/imprimir.js) ─── */
+/* Botó a la barra de dalt, al costat del ❓ (v0.56.1); només a tauleta i ordinador (des del mòbil no s'imprimeix)
+   i només mentre es veu la pantalla d'opcions (js/imprimir.js posa hidden) */
+.btn-imprimir { display: none; }
+@media (min-width: 601px) and (min-height: 501px) {
+  .btn-imprimir:not([hidden]) {
+    display: inline-flex; align-items: center; gap: 6px; margin-left: auto; flex: none;
+    font: inherit; font-weight: 700; font-size: .95rem; line-height: 1; cursor: pointer; color: var(--text);
+    background: var(--superficie); border: 2px solid var(--c-info-vora); border-radius: 999px; padding: 6px 14px;
+  }
+  .btn-imprimir:hover { background: var(--c-info); color: var(--tinta); }
+  .btn-imprimir:not([hidden]) + .ajuda-joc { margin-left: 0; }
+}
+/* Pregunta per a persones adultes abans de fer una fitxa */
+.fv-adult { position: fixed; inset: 0; z-index: 310; display: grid; place-items: center; padding: 16px; background: rgba(30, 26, 46, .55); }
+.fv-adult[hidden] { display: none; }
+.fv-adult-caixa { width: min(420px, 100%); background: var(--superficie); color: var(--text); border: 2px solid var(--vora); border-radius: var(--radi);
+  padding: 20px 22px; box-shadow: 0 8px 30px rgba(0, 0, 0, .25); text-align: center; }
+.fv-adult-caixa h2 { margin: 0 0 8px; font-size: 1.25rem; }
+.fv-adult-caixa p { margin: 0 0 12px; color: var(--text-suau); }
+.fv-adult-op { display: inline-flex; align-items: center; gap: 10px; font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
+.fv-adult-op input { width: 4.5ch; font: inherit; text-align: center; padding: 4px 6px; border-radius: 12px; color: var(--text);
+  background: var(--superficie); border: 2px dashed var(--c-info-vora); }
+.fv-adult-op input:focus { outline: 3px solid var(--c-info); outline-offset: 2px; }
+.fv-adult-avis { min-height: 1.3em; color: var(--text) !important; font-weight: 700; }
+.fv-adult-botons { display: flex; justify-content: center; gap: 10px; }
+.fv-adult-cancel { font: inherit; font-weight: 700; cursor: pointer; padding: 10px 20px; border-radius: 999px; color: var(--text);
+  background: var(--superficie); border: 2px solid var(--vora); }
+/* Vista prèvia: tapa la pantalla; els fulls A4 a mida real (o reduïts si la finestra és estreta) */
+.fitxa-vista { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; background: #E9E5EF; color: #3B3355; }
+.fitxa-vista[hidden] { display: none; }
+.fv-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  background: #FFFFFF; border-bottom: 2px solid #EADFD2; }
+.fv-barra b { font-size: 1.1rem; }
+.fv-botons { display: flex; gap: 8px; flex-wrap: wrap; }
+.fv-botons button { font: inherit; font-weight: 700; cursor: pointer; padding: 8px 16px; border-radius: 999px; color: #3B3355; }
+.fv-altra, .fv-tanca, .fv-sol { background: #FFFFFF; border: 2px solid #EADFD2; }
+.fv-altra:hover, .fv-tanca:hover, .fv-sol:hover { border-color: #45D6E6; }
+.fv-sol[aria-pressed="true"] { background: #9BF6FF; border-color: #45D6E6; }
+.fv-sol[aria-pressed="true"]::before { content: "✓ "; }
+.sense-solucions .fu-solucions { display: none !important; }
+.fv-exp[aria-pressed="true"] { background: #9BF6FF; border-color: #45D6E6; }
+.fv-exp[aria-pressed="true"]::before { content: "✓ "; }
+.fv-exp { background: #FFFFFF; border: 2px solid #EADFD2; }
+.fv-exp:hover { border-color: #45D6E6; }
+.fitxa-vista:not(.amb-explica) .fu-explica { display: none !important; }
+.fv-quants { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border: 2px solid #EADFD2; border-radius: 999px; background: #FFFFFF; }
+.fv-quants > span { font-weight: 700; font-size: .9rem; margin-right: 4px; }
+.fv-quants button { padding: 4px 10px !important; border: 0; background: none; min-width: 2.2em; }
+.fv-quants button[aria-pressed="true"] { background: #9BF6FF; }
+.fv-altre { width: 3.6em; padding: 3px 6px; margin-left: 2px; border: 2px dashed #45D6E6; border-radius: 999px; background: #FFFFFF; color: #3B3355; font: inherit; font-weight: 700; text-align: center; }
+.fv-altre::placeholder { color: #8A83A0; font-weight: 600; font-size: .85em; }
+.fv-altre.actiu { background: #9BF6FF; border-style: solid; }
+.fv-altre:focus-visible { outline: 3px solid #3B3355; outline-offset: 1px; }
+.fv-ajuda { margin: 8px 16px 0; font-size: .9rem; color: #6B6385; text-align: center; }
+.fv-fulls { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.fv-fulls .full { zoom: var(--fv-zoom, 1); box-shadow: 0 4px 18px rgba(59, 51, 85, .18); flex: none; }
+
+/* El full: A4, sempre amb els colors clars de l'app */
+.full {
+  --fons: #FFFBF3; --superficie: #FFFFFF; --vora: #EADFD2; --text: #3B3355; --text-suau: #6B6385; --tinta: #3B3355;
+  width: 210mm; height: 297mm; padding: 12mm 13mm 10mm; box-sizing: border-box; overflow: hidden; position: relative;
+  display: flex; flex-direction: column; gap: 4mm; background: #FFFFFF; color: #3B3355;
+  font-size: 12pt; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.fu-cap { display: grid; grid-template-columns: 1fr auto; gap: 1mm 6mm; align-items: center;
+  padding-bottom: 3mm; border-bottom: 1mm solid; border-image: linear-gradient(90deg, #FFADAD, #FFD6A5, #FDFFB6, #CAFFBF, #9BF6FF) 1; }
+.fu-titol { font-size: 18pt; font-weight: 800; }
+.fu-icona { font-size: 20pt; }
+.fu-sol { color: #3E9A3A; }
+.fu-opcions { grid-column: 1; font-size: 10.5pt; color: #6B6385; }
+.fu-nom { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 4mm; font-size: 12pt; font-weight: 700; }
+.fu-nom span { display: flex; align-items: flex-end; gap: 2mm; }
+.fu-nom i { display: inline-block; width: 52mm; border-bottom: .4mm solid #3B3355; }
+.fu-enunciat { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 1mm 3mm; font-size: 13pt; font-weight: 700; padding: 2.5mm 4mm; border-radius: 4mm; background: #EAFBFD; border: .5mm solid #9BF6FF; }
+/* Les files es reparteixen l'alçada del full; cada exercici al mig de la seva fila. Dins d'un exercici, les peces
+   poden mesurar-se amb l'amplada de la columna (unitats cqi) */
+.fu-nota { margin: -2mm 0 0; font-size: 10pt; font-style: italic; color: #6B6385; }
+.fu-exercicis { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  grid-auto-rows: minmax(min-content, 1fr); gap: 3mm 4mm; align-content: stretch; }
+/* Cada exercici dins una targeta suau (v0.56.3): amb dues columnes es veu clar on comença i on acaba cadascun */
+.fu-ex { display: flex; gap: 2.5mm; align-items: flex-start; break-inside: avoid; position: relative;
+  padding: 2.5mm 3mm; border: .4mm solid #EADFD2; border-radius: 3.5mm; background: #FFFEFB; }
+.fu-ex .fu-cos { align-self: center; container-type: inline-size; }
+.fu-num { flex: none; width: 7mm; height: 7mm; border-radius: 50%; display: grid; place-items: center;
+  font-size: 10pt; font-weight: 800; background: #FFD6A5; color: #3B3355; }
+.fu-cos { flex: 1; min-width: 0; }
+/* Casella per escriure (blanca, vora blava discontínua = «per omplir»); a les solucions, verda i plena */
+.fu-casella { display: inline-grid; place-items: center; min-width: 13mm; height: 10mm; padding: 0 1.5mm; box-sizing: border-box; vertical-align: middle;
+  border: .5mm dashed #45D6E6; border-radius: 2mm; background: #FFFFFF; font-weight: 800; font-size: 14pt; }
+.amb-solucions .fu-casella { border-style: solid; border-color: #8ED98A; background: #CAFFBF; }
+/* Peces comunes de les fitxes: carta (número o signe), opcions per encerclar (préssec, com les targetes de resposta) */
+.fu-fila { display: flex; align-items: center; justify-content: center; gap: 2mm; flex-wrap: wrap; }
+.fu-carta { display: inline-grid; place-items: center; min-width: 12mm; height: 13mm; padding: 0 1.5mm; box-sizing: border-box;
+  border: .5mm solid #EADFD2; border-radius: 2.5mm; background: #FFFBF3; font-weight: 900; font-size: 16pt; }
+.fu-carta.signe { min-width: 6mm; border: 0; background: none; padding: 0; }
+.fu-fila .fu-casella { min-width: 14mm; height: 13mm; font-size: 16pt; border-radius: 2.5mm; }
+.fu-tria { display: flex; justify-content: center; gap: 3mm; margin-top: 2.5mm; }
+.fu-op { display: inline-grid; place-items: center; min-width: 10mm; height: 8mm; padding: 0 2mm; box-sizing: border-box; border-radius: 4mm;
+  border: .4mm solid #F2B56B; background: #FFF1DE; font-weight: 800; font-size: 12pt; }
+.amb-solucions .fu-op.bona { outline: .8mm solid #3E9A3A; outline-offset: .8mm; background: #CAFFBF; border-color: #8ED98A; }
+/* Opcions en columnes iguals (v0.56.5): totes les caixes d'una fitxa fan la mateixa amplada i mai no salten de línia
+   (si el text no hi cap, la fitxa es fa més petita). --n = quantes opcions; .vertical = una sota l'altra */
+.fu-tria.igual { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 2.5mm; margin: 0; }
+.fu-tria.igual.vertical { grid-template-columns: minmax(0, 1fr); gap: 1.8mm; }
+.fu-tria.igual .fu-op { width: 100%; min-width: 0; white-space: nowrap; }
+/* «Uneix amb una línia» (Imprimir.uneix) */
+/* Totes les peces fan la mateixa amplada, a tots els taulers de la fitxa (v0.56.5); si un text no hi cap, la fitxa es fa més petita */
+.fu-uneix { display: grid; grid-template-columns: minmax(0, 1fr) 34mm minmax(0, 1fr); grid-auto-rows: 1fr; width: 100%; max-width: 150mm; margin: 0 auto; }
+.fu-uneix > span { display: flex; align-items: center; padding: 1.2mm 0; }
+.fu-u-e { justify-content: flex-end; }
+.fu-u-e b, .fu-u-d b { flex: 1; white-space: nowrap; font-size: 13pt; font-weight: 800; padding: 1.5mm 3.5mm; border-radius: 2.5mm; border: .4mm solid #F2B56B; background: #FFF1DE; text-align: center; }
+.fu-u-d b { border-color: #45D6E6; background: #E6FBFF; }
+.fu-uneix.maj b { text-transform: uppercase; }
+.fu-u-mig { justify-content: space-between; padding: 0 1.5mm !important; }
+.fu-u-mig i { width: 2.5mm; height: 2.5mm; border-radius: 50%; background: #3B3355; }
+.fu-u-linies { width: 100%; height: 100%; overflow: visible; }
+.fu-u-linies line { stroke: #3E9A3A; stroke-width: .6mm; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.fu-ajuda { text-align: center; font-size: 9.5pt; color: #6B6385; margin: 0 0 1mm; }
+.fu-peu { display: flex; align-items: center; gap: 6mm; padding-top: 3mm; border-top: .4mm solid #EADFD2; }
+.fu-com { display: flex; flex-direction: column; gap: 1mm; font-size: 12pt; }
+.fu-com span { font-size: 10pt; color: #6B6385; }
+.fu-boques { width: 26mm; height: 6mm; }
+.fu-cara { width: 24mm; height: 24mm; flex: none; }
+.fu-obs { flex: 1; display: flex; flex-direction: column; gap: 5mm; font-size: 10pt; color: #6B6385; }
+.fu-obs i { display: block; border-bottom: .3mm solid #B9B2C9; }
+/* Pàgina «Com es juga» */
+.fu-exp { color: #2BA7B5; }
+/* Al full de solucions, el peu hi és però no es veu: així les caixes fan la mateixa mida que a la fitxa */
+.fu-peu-buit { visibility: hidden; }
+.fu-n { margin-left: 2mm; padding: .3mm 2.2mm; border-radius: 999px; background: #FFF1DE; border: .3mm solid #F2B56B; font-size: 9pt; font-weight: 800; color: #3B3355; vertical-align: middle; }
+.fu-bloc { border: .4mm solid #EADFD2; border-radius: 4mm; padding: 3mm 5mm 4mm; }
+.fu-bloc h3 { margin: 0 0 2mm; font-size: 14pt; }
+.fu-passos { margin: 0; padding-left: 7mm; font-size: 13pt; display: flex; flex-direction: column; gap: 2mm; }
+.fu-exemple { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.fu-ab { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4mm; align-items: center; }
+.fu-ab.apilat { grid-template-columns: minmax(0, 1fr); align-content: center; }
+.fu-ab-q { border: .4mm dashed #B9B2C9; border-radius: 3.5mm; padding: 3mm; display: flex; flex-direction: column; gap: 2mm; }
+.fu-ab-q .fu-cos { container-type: inline-size; }
+.fu-ab-t { font-size: 10pt; font-weight: 800; color: #6B6385; text-transform: uppercase; letter-spacing: .3mm; }
+.fu-ab-fletxa { font-size: 22pt; color: #45D6E6; text-align: center; }
+.fu-consell { margin: 0; font-size: 11pt; padding: 2.5mm 4mm; border-radius: 3mm; background: #FEFFE6; border: .4mm solid #E3E86A; }
+.fu-marca { position: absolute; right: 13mm; bottom: 4mm; font-size: 8pt; color: #9A93B0; }
+
+/* Impressió: només els fulls, un per pàgina, sense marges del navegador (el full ja porta els seus) */
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  html.amb-fitxa, html.amb-fitxa body { background: #FFFFFF !important; }
+  html.amb-fitxa body { display: block !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; }
+  html.amb-fitxa body > :not(.fitxa-vista) { display: none !important; }
+  html.amb-fitxa .fitxa-vista { position: static; display: block; background: none; }
+  html.amb-fitxa .fv-barra, html.amb-fitxa .fv-ajuda { display: none !important; }
+  html.amb-fitxa .fv-fulls { display: block; padding: 0; overflow: visible; }
+  html.amb-fitxa .fv-fulls .full { zoom: 1; box-shadow: none; break-after: page; page-break-after: always; }
+  html.amb-fitxa .fv-fulls .full:last-child, html.amb-fitxa .sense-solucions .fu-fitxa.darrera { break-after: auto; page-break-after: auto; }
 }

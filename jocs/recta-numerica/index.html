@@ -194,6 +194,10 @@
       .inici.amb-mida #op-nivell button { min-height: 38px !important; }
       .inici.amb-mida .comencar .btn { padding: 8px 28px; font-size: 1.1rem; }
     }
+    /* Fitxa: una recta per fila; les opcions a la dreta */
+    .fr-files .fu-cos { display: flex; align-items: center; gap: 6mm; }
+    .fr-files .fu-cos > svg { flex: 1 1 auto; width: auto !important; max-height: 24mm; }
+    .fr-files .fu-tria { margin: 0; flex: none; }
   </style>
 </head>
 <body>
@@ -270,6 +274,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const RONDES = 10, MARQUES = 11;
@@ -422,6 +427,40 @@
       $('recta').innerHTML = parts.join('');
       if (R.pista) $('recta').querySelectorAll('.r-punt').forEach(p => setTimeout(() => p.classList.add('vist'), 350 * Number(p.dataset.i)));
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.0) ----------------
+    // 10 rectes amb el nivell triat (o «A mida»). Si es tria, s'encercla entre 3; si s'escriu, a la casella.
+    function rectaPaper(r, sol) {
+      const W = 540, x0 = 34, x1 = W - 34, y = 104, xi = i => x0 + (x1 - x0) * i / (MARQUES - 1);
+      let h = `<svg viewBox="0 0 ${W} 150" style="width:100%;display:block" aria-hidden="true">`;
+      h += `<line x1="10" y1="${y}" x2="${W - 10}" y2="${y}" stroke="#3B3355" stroke-width="3.5" stroke-linecap="round"/>`;
+      r.valors.forEach((v, i) => {
+        const gran = r.escrits.has(i) || i === r.t;
+        h += `<line x1="${xi(i)}" y1="${y - (gran ? 14 : 9)}" x2="${xi(i)}" y2="${y + (gran ? 14 : 9)}" stroke="#3B3355" stroke-width="3.5" stroke-linecap="round"/>`;
+        if (r.escrits.has(i)) h += `<text x="${xi(i)}" y="${y + 42}" text-anchor="middle" font-size="28" font-weight="800" fill="#3B3355">${v}</text>`;
+      });
+      const x = Math.min(W - 52, Math.max(52, xi(r.t))), w = String(r.v).length > 3 ? 100 : 88;
+      h += `<rect x="${x - w / 2}" y="3" width="${w}" height="56" rx="10" fill="${sol ? '#CAFFBF' : '#FFFFFF'}" stroke="${sol ? '#8ED98A' : '#45D6E6'}" stroke-width="3" ${sol ? '' : 'stroke-dasharray="8 5"'}/>`;
+      if (sol) h += `<text x="${x}" y="43" text-anchor="middle" font-size="32" font-weight="900" fill="#3B3355">${r.v}</text>`;
+      h += `<path d="M${xi(r.t) - 6} 62 h12 v10 h9 l-15 20 l-15 -20 h9 z" fill="#45D6E6"/></svg>`;
+      if (r.opcions) h += '<div class="fu-tria">' + r.opcions.map(v => `<span class="fu-op${v === r.v ? ' bona' : ''}">${v}</span>`).join('') + '</div>';
+      return h;
+    }
+    const NOM_RECTA = { facil: 'Fàcil · del 0 al 20, d\'1 en 1', mitja: 'Mitjà · del 0 al 100', dificil: 'Difícil · del 0 al 1000' };
+    Imprimir.preparar({
+      joc: 'recta-numerica', titol: 'La recta numèrica', icona: '📏',
+      enunciat: () => escriure() ? 'Quin número va a la fletxa? Escriu-lo a la casella.' : 'Quin número va a la fletxa? Encercla\'l i escriu-lo a la casella.',
+      passos: () => ['Mira els números que hi ha escrits a la recta.', 'Esbrina de quant en quant va: compta els salts entre dos números escrits.', escriure() ? 'Compta fins a la fletxa i escriu el número a la casella.' : 'Compta fins a la fletxa, encercla el número i escriu-lo a la casella.'],
+      consell: 'Es pot posar el dit a cada marca i anar comptant en veu alta.',
+      opcions: () => config.nivell === 'mida'
+        ? `A mida · fins al ${mida.max} · salts de ${saltsValids().join(', ')} · ${escriure() ? 'escrivint' : 'triant'}`
+        : NOM_RECTA[config.nivell],
+      generar: () => {
+        usades = new Set();
+        const rectes = Array.from({ length: RONDES }, crearRecta);
+        return { exercicis: rectes.map(r => rectaPaper(r, false)), solucions: rectes.map(r => rectaPaper(r, true)), columnes: 2 };
+      }
+    });
 
     let esperaRecta;
     addEventListener('resize', () => { clearTimeout(esperaRecta); esperaRecta = setTimeout(() => { if (R && !$('pantalla-joc').hidden) pintarRecta(R.estat); }, 80); });

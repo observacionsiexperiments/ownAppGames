@@ -1,4 +1,4 @@
-# 7. 🔎 Gran o petit?
+# 7. ⚖️ Gran o petit?
 
 [← Índex](../README.md) · Carpeta `jocs/gran-petit/` · Xifres
 
@@ -22,3 +22,7 @@ Uns quants números i una pregunta: quin és el més gran? O el més petit? Cal 
 ## Contingut
 
 No té fitxer de contingut: els números es generen sols.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `preguntaPaper()`: 10 preguntes, una columna en files (`.fg-files`), s'encercla el número. Amb passos per a «📘 Com es juga». Full de solucions a part.

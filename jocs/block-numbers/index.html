@@ -259,6 +259,26 @@
       .opcions button { min-height: 40px; }
       .opcions button small { display: none; }
     }
+
+    /* Fitxa per imprimir (v0.56.0) */
+    .fb-preg { text-align: center; font-weight: 800; font-size: 13pt; margin-bottom: 2mm; }
+    .fb-num { font-size: 22pt; font-weight: 900; letter-spacing: .5mm; }
+    .fb-lletres { font-size: 14pt; font-weight: 800; font-style: italic; }
+    .fb-cdu { display: flex; justify-content: center; gap: 3mm; }
+    .fb-cdu label { display: flex; flex-direction: column; align-items: center; gap: 1mm; font-size: 9pt; font-weight: 700; color: #6B6385; text-align: center; line-height: 1.1; }
+    .fb-exp { align-items: flex-start; gap: 1.5mm; }
+    .fb-exp > b { font-size: 14pt; line-height: 10mm; }
+    .fb-blocs { display: block; margin: 0 auto 2mm; max-width: 100%; }
+    .fu-ex .fu-casella.fb-cas { width: 18mm; min-width: 18mm; height: 13mm; font-size: 16pt; border-radius: 2.5mm; }
+    .fb-dibuix { align-self: stretch; width: 100%; box-sizing: border-box; height: 26mm; border: .5mm dashed #45D6E6; border-radius: 3mm; background: #FFFFFF; }
+    .fb-llegenda { display: inline-flex; align-items: center; gap: 1.5mm; white-space: nowrap; }
+    .fb-llegenda svg { height: 5mm; width: auto; flex: none; }
+    .fb-llegenda svg.fb-quadret { height: 2.4mm; margin: 0 1.3mm; }
+    /* Fitxa: un exercici per fila (la pregunta i els blocs a l'esquerra, la resposta a la dreta) */
+    .fb-files .fu-cos { display: flex; align-items: center; justify-content: center; gap: 4mm 8mm; flex-wrap: wrap; }
+    .fb-files .fb-preg { margin: 0; }
+    .fb-files .fb-blocs { margin: 0; }
+    .fb-files .fb-dibuix { flex: 1 1 60mm; height: 22mm; }
   </style>
 </head>
 <body>
@@ -330,6 +350,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const CLAU_OPCIONS = 'appjocs.block-numbers.opcions';
@@ -421,6 +442,71 @@
         return r;
       });
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.0) ----------------
+    // Una partida (10 rondes) amb el nivell i els tipus triats. Comptar: els blocs dibuixats; Construir: un requadre
+    // per dibuixar-los (a les solucions, els blocs). Sense pistes.
+    function blocsSVG(c, d, u) {
+      const P = 40, G = 6, B = 4, Q = 4;
+      let x = 0, h = '', alt = 0;
+      const placa = (px, py) => {
+        let r = `<rect x="${px}" y="${py}" width="${P}" height="${P}" fill="#FFD6A5" stroke="#F2B56B" stroke-width="1.2"/>`;
+        for (let k = 1; k < 10; k++) r += `<line x1="${px + k * 4}" y1="${py}" x2="${px + k * 4}" y2="${py + P}" stroke="#F2B56B" stroke-width=".4"/><line x1="${px}" y1="${py + k * 4}" x2="${px + P}" y2="${py + k * 4}" stroke="#F2B56B" stroke-width=".4"/>`;
+        return r;
+      };
+      const filesP = c > 5 ? 2 : c ? 1 : 0, perFila = Math.min(c, 5);
+      for (let i = 0; i < c; i++) h += placa((i % 5) * (P + G), Math.floor(i / 5) * (P + G));
+      if (c) { x = perFila * (P + G) + 6; alt = filesP * (P + G) - G; }
+      for (let i = 0; i < d; i++) {
+        h += `<rect x="${x + i * (B + 4)}" y="0" width="${B}" height="${P}" fill="#9BF6FF" stroke="#45D6E6" stroke-width="1"/>`;
+        for (let k = 1; k < 10; k++) h += `<line x1="${x + i * (B + 4)}" y1="${k * 4}" x2="${x + i * (B + 4) + B}" y2="${k * 4}" stroke="#45D6E6" stroke-width=".4"/>`;
+      }
+      if (d) { x += d * (B + 4) + 6; alt = Math.max(alt, P); }
+      for (let i = 0; i < u; i++) h += `<rect x="${x + Math.floor(i / 5) * (Q + 3)}" y="${(i % 5) * (Q + 3)}" width="${Q}" height="${Q}" fill="#FDFFB6" stroke="#E3E86A" stroke-width="1"/>`;
+      if (u) { x += Math.ceil(u / 5) * (Q + 3); alt = Math.max(alt, 5 * (Q + 3)); }
+      const W = Math.max(x, 1), H = Math.max(alt, 1);
+      // Escala fixa (una placa fa 15 mm): així a totes les rondes els blocs fan la mateixa mida
+      return `<svg class="fb-blocs" viewBox="-2 -2 ${W + 4} ${H + 4}" style="height:${((H + 4) * .375).toFixed(1)}mm;width:auto" aria-hidden="true">${h}</svg>`;
+    }
+    // Totes les caselles de la fitxa fan la mateixa amplada i alçada (v0.56.4), hi hagi una xifra o tres
+    const cas = (v, sol) => `<span class="fu-casella fb-cas">${sol ? v : ''}</span>`;
+    function rondaPaper(r, sol) {
+      const amb = ambCentenes();
+      if (r.tipus === 'separar' && r.valor)
+        return `<div class="fb-preg">Quantes ${NOMS_COL[r.valor]} té el <span class="fb-num">${r.n}</span>?</div><div class="fu-fila">${cas(r[r.valor], sol)}</div>`;
+      if (r.tipus === 'separar' && r.exp) {
+        const cols = [['c', 100, 'centenes'], ['d', 10, 'desenes'], ['u', 1, 'unitats']];
+        return `<div class="fb-preg">Què val cada xifra del <span class="fb-num">${r.n}</span>?</div><div class="fb-cdu fb-exp">` +
+          cols.map(([k, m, nom]) => `<label>${cas(r[k] * m, sol)}Valor de les<br>${nom}</label>`).join('<b>+</b>') + '</div>';
+      }
+      if (r.tipus === 'separar') {
+        const cols = (amb ? [['c', 'Centenes'], ['d', 'Desenes'], ['u', 'Unitats']] : [['d', 'Desenes'], ['u', 'Unitats']]);
+        return `<div class="fb-preg">Separa el <span class="fb-num">${r.n}</span></div><div class="fb-cdu">` +
+          cols.map(([k, nom]) => `<label>${cas(r[k], sol)}${nom}</label>`).join('') + '</div>';
+      }
+      if (r.tipus === 'comptar')
+        return `<div class="fb-preg">Quin número fan aquests blocs?</div>${blocsSVG(r.bc, r.bd, r.bu)}<div class="fu-fila">${cas(r.n, sol)}</div>`;
+      if (r.tipus === 'llegir')
+        return `<div class="fb-preg">Escriu-lo amb xifres:</div><div class="fb-preg fb-lletres">${enLletres(r.n)}</div><div class="fu-fila">${cas(r.n, sol)}</div>`;
+      return `<div class="fb-preg">Dibuixa el <span class="fb-num">${r.n}</span> amb blocs</div>` +
+        (sol ? blocsSVG(r.c, r.d, r.u) : '<div class="fb-dibuix"></div>');
+    }
+    const NOM_BN = { facil: 'Fàcil · del 10 al 99', mitja: 'Mitjà · del 100 al 999', dificil: 'Difícil · del 100 al 999, amb zeros' };
+    const NOM_TIPUS = { separar: 'Separar', comptar: 'Comptar blocs', llegir: 'Llegir', construir: 'Construir' };
+    Imprimir.preparar({
+      joc: 'block-numbers', titol: 'Block Numbers', icona: '🧱',
+      enunciat: () => '<span>Centenes, desenes i unitats.</span>' +
+        '<span class="fb-llegenda"><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="#FFD6A5" stroke="#F2B56B"/></svg> placa = 100</span>' +
+        '<span class="fb-llegenda"><svg viewBox="0 0 3 10"><rect x=".5" y=".5" width="2" height="9" fill="#9BF6FF" stroke="#45D6E6" stroke-width=".6"/></svg> barra = 10</span>' +
+        '<span class="fb-llegenda"><svg class="fb-quadret" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" fill="#FDFFB6" stroke="#E3E86A" stroke-width="1.5"/></svg> quadret = 1</span>',
+      passos: ['Una placa val 100, una barra val 10 i un quadret val 1.', 'Llegeix què et demana cada exercici: separar, comptar, llegir o dibuixar.', 'Escriu la resposta a les caselles (o dibuixa els blocs al requadre).'],
+      consell: 'Per comptar blocs: primer les plaques (de 100 en 100), després les barres (de 10 en 10) i al final els quadrets.',
+      opcions: () => `${NOM_BN[config.nivell]} · ${config.tipus.map(t => NOM_TIPUS[t]).join(', ')}`,
+      generar: () => {
+        const rs = crearRondes();
+        return { exercicis: rs.map(r => rondaPaper(r, false)), solucions: rs.map(r => rondaPaper(r, true)), columnes: 2 };
+      }
+    });
 
     // ---------------- Començar ----------------
     $('btn-comencar').addEventListener('click', comencar);

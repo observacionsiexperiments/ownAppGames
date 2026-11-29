@@ -154,6 +154,16 @@
       .zona-paraula { flex: 1 1 auto; }
       .numero { font-size: clamp(1.8rem, 9vw, 3rem); min-height: clamp(56px, 10vh, 100px); }
     }
+
+    /* Fitxa per imprimir (v0.56.3): paraula · un cercle per síl·laba (per pintar) · quantes en té */
+    .fpp { display: flex; align-items: center; gap: 6mm; }
+    .fpp-par { flex: 1; font-size: 17pt; font-weight: 800; letter-spacing: .3mm; }
+    .fpp-par i { font-style: normal; color: #3E9A3A; margin: 0 1mm; }
+    .fpp-cercles { display: flex; gap: 2mm; flex: none; }
+    .fpp-cercles span { width: 8mm; height: 8mm; border-radius: 50%; border: .5mm dashed #45D6E6; background: #FFFFFF; }
+    .amb-solucions .fpp-cercles span.ple { border: .5mm solid #8ED98A; background: #CAFFBF; }
+    .fpp .fu-tria { margin: 0; flex: none; }
+    .fpp .fu-op { min-width: 9mm; }
   </style>
 </head>
 <body>
@@ -225,6 +235,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const RONDA = 10;
@@ -279,6 +290,29 @@
       for (let t = 0; t < 100; t++) { ordre = barrejar(mides); if (ordre.every((k, i) => i < 2 || !(k === ordre[i - 1] && k === ordre[i - 2]))) break; }
       return ordre.map(k => { const p = piles[k].pop(); return { sillabes: p.split('-'), text: p.replace(/-/g, '') }; });
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // 10 paraules del nivell triat: per cada tros (síl·laba) es pinta un cercle i s'encercla quantes síl·labes té.
+    const NOM_NIV_PP = { 2: 'Fàcil · 1 o 2 síl·labes', 4: 'Mitjà · d\'1 a 4 síl·labes', 6: 'Difícil · d\'1 a 6 síl·labes' };
+    function picaPaper(q, sol) {
+      const n = q.sillabes.length;
+      const par = sol ? q.sillabes.map(format).join('<i>·</i>') : format(q.text);
+      return `<div class="fpp"><span class="fpp-par">${par}</span><span class="fpp-cercles">` +
+        Array.from({ length: config.nivell }, (_, i) => `<span class="${i < n ? 'ple' : ''}"></span>`).join('') + '</span>' +
+        '<span class="fu-tria">' + Array.from({ length: config.nivell }, (_, i) => `<span class="fu-op${i + 1 === n ? ' bona' : ''}">${i + 1}</span>`).join('') + '</span></div>';
+    }
+    Imprimir.preparar({
+      joc: 'pica-paraules', titol: 'Pica paraules', icona: '👏',
+      enunciat: 'Llegeix cada paraula i pica de mans a cada tros. Pinta un cercle per cada tros i encercla quants n\'hi ha.',
+      passos: ['Llegeix la paraula en veu alta.', 'Torna-la a dir picant de mans a cada tros (síl·laba): «pi-lo-ta» són 3 picades.', 'Pinta tants cercles com picades i encercla el número.'],
+      opcions: () => `${NOM_NIV_PP[config.nivell]} · ${config.lletra === 'maj' ? 'MAJÚSCULA' : 'minúscula'}`,
+      generar: () => {
+        if (!PARAULES) { fetch('paraules.json').then(r => r.json()).then(d => { PARAULES = d.paraules; }).catch(() => {}); return { exercicis: ['Encara s\'estan carregant les paraules. Prem «🔄 Una altra» d\'aquí a un moment.'], solucions: [''], columnes: 1 }; }
+        const qs = ferRonda();
+        return { exercicis: qs.map(q => picaPaper(q, false)), solucions: qs.map(q => picaPaper(q, true)), columnes: 1 };
+      }
+    });
+    fetch('paraules.json').then(r => r.json()).then(d => { if (!PARAULES) PARAULES = d.paraules; }).catch(() => {});
 
     function pintarNumeros() {
       const g = $('numeros'); g.innerHTML = '';

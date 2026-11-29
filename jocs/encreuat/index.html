@@ -156,6 +156,15 @@
       .tauler { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
       .panell { max-width: 640px; }
     }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    .fe { display: grid; gap: 1mm; justify-content: center; --m: min(26mm, calc((100cqi - 8mm) / var(--cols))); }
+    .fe > span { width: var(--m); height: var(--m); min-width: 0; padding: 0; display: grid; place-items: center; box-sizing: border-box;
+      font-weight: 900; font-size: calc(var(--m) * .42); border-radius: 1.6mm; }
+    .fe .fe-n { background: #FFFBF3; border: .5mm solid #EADFD2; }
+    .fe .fe-s { color: #3B3355; }
+    .fe-fitxes { display: flex; flex-wrap: wrap; justify-content: center; gap: 2mm; margin-top: 3mm; font-size: 10pt; color: #6B6385; align-items: center; }
+    .fe-fitxes .fu-op { min-width: 9mm; }
   </style>
 </head>
 <body>
@@ -240,6 +249,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const config = { forma: 'creu', nivell: 'facil', ops: ['+', '−'], que: 'numeros', com: 'fitxes' };
@@ -362,6 +372,47 @@
       }
       return amagats;
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // 4 creus o quadres, o 2 escales o finestres, amb la forma, el nivell, les operacions i què s'omple triats. «Amb fitxes»: a sota surten els
+    // números (i signes) per posar, que l'infant pot ratllar a mesura que els fa servir.
+    const NOM_FORMA_E = { creu: 'Creu', escala: 'Escala', quadre: 'Quadre', finestra: 'Finestra' };
+    const NOM_NIV_E = { facil: 'Fàcil', mitja: 'Mitjà', dificil: 'Difícil' };
+    function encreuatPaper(e, sol) {
+      const cel = {};
+      e.g.ops.forEach(o => o.forEach((k, j) => { cel[k] = { tipus: j === 1 ? 'signe' : j === 3 ? 'igual' : 'num', v: j === 1 ? e.g.signe[k] : j === 3 ? '=' : e.g.val[k] }; }));
+      let h = `<div class="fe" style="--cols:${e.g.cols};grid-template-columns:repeat(${e.g.cols}, var(--m))">`;
+      for (let r = 0; r < e.g.rows; r++) for (let c = 0; c < e.g.cols; c++) {
+        const k = `${r},${c}`, x = cel[k];
+        if (!x) h += '<span></span>';
+        else if (e.am.has(k)) h += `<span class="fu-casella">${sol ? x.v : ''}</span>`;
+        else h += `<span class="${x.tipus === 'num' ? 'fe-n' : 'fe-s'}">${x.v}</span>`;
+      }
+      h += '</div>';
+      if (config.com === 'fitxes' && !sol) h += '<div class="fe-fitxes">Fitxes: ' + e.fitxes.map(v => `<span class="fu-op">${v}</span>`).join('') + '</div>';
+      return h;
+    }
+    Imprimir.preparar({
+      joc: 'encreuat', titol: 'Encreuat de números', icona: '#️⃣',
+      enunciat: () => 'Cada fila i cada columna és una operació. Omple les caselles buides' + (config.com === 'fitxes' ? ' amb les fitxes de sota.' : '.'),
+      passos: () => ['Cada fila i cada columna és una operació: es llegeix d\'esquerra a dreta o de dalt a baix.', 'Comença per una operació on només falti un número.', config.com === 'fitxes' ? 'Escriu el número i ratlla la fitxa que has fet servir.' : 'Escriu el número a la casella.'],
+      opcions: () => `${NOM_FORMA_E[config.forma] || config.forma} · ${NOM_NIV_E[config.nivell]} · ${config.ops.join(' ')} · ${config.que === 'signes' ? 'números i signes' : 'números'}`,
+      generar: () => {
+        const es = [];
+        const quants = { creu: 4, quadre: 4 }[config.forma] || 2;
+        for (let n = 0; n < quants; n++) {
+          let g = null, am = null;
+          for (let i = 0; i < 20 && !am; i++) { g = generar(); if (!g) continue; const a = triarForats(g); if ([...a].some(k => g.val[k] !== undefined)) am = a; }
+          if (!g || !am) break;
+          let fitxes = [...am].map(k => g.val[k] ?? g.signe[k]);
+          if (config.nivell === 'dificil') for (let i = 0; i < 2; i++) { const b = tria(fitxes.filter(v => typeof v === 'number')); fitxes.push(Math.max(1, b + tria([-2, -1, 1, 2]))); }
+          es.push({ g, am, fitxes: barrejar(fitxes).sort((a, b) => (typeof a !== 'number') - (typeof b !== 'number')) });
+        }
+        if (!es.length) return { exercicis: ['No surt cap encreuat amb aquestes opcions: prova d\'afegir alguna operació més.'], solucions: [''], columnes: 1 };
+        const cols = es[0].g.cols <= 5 ? 2 : 1;
+        return { exercicis: es.map(e => encreuatPaper(e, false)), solucions: es.map(e => encreuatPaper(e, true)), columnes: cols, creix: false };
+      }
+    });
 
     // ---------------- Començar ----------------
     function comencar() {

@@ -210,6 +210,16 @@
       main.joc.ple .peu.franja > .botons-peu { flex-direction: row; justify-content: center; gap: 6px; }
       main.joc.ple .peu.franja > .botons-peu .btn { flex: 1 1 0; padding: 8px 6px; font-size: .95rem; }
     }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    .fa { display: flex; align-items: center; gap: 5mm; }
+    .fa-emoji { flex: none; width: 14mm; height: 14mm; display: grid; place-items: center; font-size: 24pt; border-radius: 3mm; background: #FFFBF3; border: .4mm solid #EADFD2; }
+    .fa-cos { flex: 1; display: flex; flex-direction: column; gap: 1.5mm; }
+    .fa-pista { font-size: 10.5pt; color: #6B6385; }
+    .fa-fila { display: flex; gap: 1.5mm; flex-wrap: wrap; }
+    .fa-ll { display: grid; place-items: center; width: 9mm; height: 9mm; border-radius: 2mm; font-weight: 800; font-size: 14pt; background: #FFF1DE; border: .4mm solid #F2B56B; }
+    .fa-fila .fu-casella { min-width: 9mm; width: 9mm; height: 10mm; padding: 0; font-size: 14pt; }
+    .fa-maj .fa-ll, .fa-maj .fu-casella { text-transform: uppercase; }
   </style>
 </head>
 <body>
@@ -279,6 +289,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     // Les paraules són a temes.json + temes/<tema>.json (fàcil d'ampliar sense tocar aquest fitxer).
     // El nivell surt del nombre de lletres: Fàcil 3–4 · Mitjà 5–6 · Difícil 7 o més.
@@ -361,6 +372,30 @@
       }
       return barrejar(tria);
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // 10 paraules del tema i el nivell triats. Fàcil: amb el dibuix; Mitjà i Difícil: amb la pista (en lloc del dibuix).
+    const NOM_NIV_AN = { facil: 'Fàcil · 3 o 4 lletres', mitja: 'Mitjà · 5 o 6 lletres', dificil: 'Difícil · 7 lletres o més' };
+    function anagramaPaper(q, sol) {
+      const ll = Array.from(q.p.paraula.normalize('NFC'));
+      const dib = config.nivell === 'facil' && q.p.emoji ? `<span class="fa-emoji">${q.p.emoji}</span>` : '';
+      return `<div class="fa${config.lletra === 'majuscula' ? ' fa-maj' : ''}">${dib}<div class="fa-cos">` +
+        (!dib && q.p.pista ? `<span class="fa-pista">💡 ${q.p.pista}</span>` : '') +
+        `<div class="fa-fila">${q.desordre.map(l => `<span class="fa-ll">${l}</span>`).join('')}</div>` +
+        `<div class="fa-fila">${ll.map(l => `<span class="fu-casella">${sol ? l : ''}</span>`).join('')}</div></div></div>`;
+    }
+    Imprimir.preparar({
+      joc: 'anagrames', titol: 'Anagrames', icona: '🔀',
+      enunciat: 'Les lletres estan desordenades: escriu la paraula ben ordenada a les caselles.',
+      passos: () => [config.nivell === 'facil' ? 'Mira el dibuix: quina paraula és?' : 'Llegeix la pista: de què parla?', 'Mira les lletres desordenades i pensa quina paraula fan.', 'Escriu-la a les caselles, una lletra a cada casella. Ratlla les lletres que ja has fet servir.'],
+      consell: 'Si costa, es pot buscar primer quina lletra va al principi.',
+      opcions: () => `${config.tema === 'barreja' ? '🎲 Barreja' : (t => t ? `${t.icona} ${t.nom}` : '')(temes.find(t => t.id === config.tema))} · ${NOM_NIV_AN[config.nivell]} · ${config.lletra === 'majuscula' ? 'MAJÚSCULA' : 'minúscula'}`,
+      generar: () => {
+        if (!temes.length) return { exercicis: ['Encara s\'estan carregant les paraules. Prem «🔄 Una altra» d\'aquí a un moment.'], solucions: [''], columnes: 1 };
+        const qs = triarParaules().map(({ p }) => ({ p, desordre: desordenar(Array.from(p.paraula.normalize('NFC').toLowerCase())) }));
+        return { exercicis: qs.map(q => anagramaPaper(q, false)), solucions: qs.map(q => anagramaPaper(q, true)), columnes: 2 };
+      }
+    });
 
     // ---------------- Paraula nova ----------------
     // Desordena: mai igual que la paraula i, com a molt, la meitat de lletres al seu lloc

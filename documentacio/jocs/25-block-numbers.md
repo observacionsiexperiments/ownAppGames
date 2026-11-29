@@ -58,3 +58,11 @@ Números en lletres (`parts()` / `enLletres()`), escriptura normativa: «u» per
   - **El zero es veu:** al resultat, una columna amb 0 surt com un requadre ratllat amb un 0 i el títol «0 × 10» (al Fàcil, només D i U). Al Difícil la descomposició també escriu el zero: 305 = 300 + 0 + 5.
   - **Errors típics** (`diagnosi()`): oblidar el zero (35 per 305 → «Compte amb el zero! No hi ha cap desena: cal escriure un 0 al seu lloc»; a les caixes, 3 · 5 · 0 per 305 → «305 no té desenes: a la caixa de les desenes hi va un 0») i canviar l'ordre (374 per 347 → «Has canviat les desenes i les unitats»; 503 per 305 → «Tens les xifres bones, però en un altre ordre»). Al 1r error surt en rosa; al 2n, en groc amb la pista.
 - **Columnes amb aire (v0.53.6):** al resultat, cada columna és almenys tan ampla com el seu títol («9 × 1», «0 × 10»), amb els blocs centrats a sota, i l'espai entre columnes és més gran (34 en lloc de 22): els títols ja no s'enganxen.
+
+## Fitxa per imprimir (v0.56.0)
+
+Botó «🖨️ Fitxa per imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`): una partida (10 rondes) amb el nivell i els tipus triats (`rondaPaper()`, classes `.fb-`). Separar (C·D·U, «Quantes … té?» o «Valor de les centenes…»), Comptar (blocs dibuixats a escala fixa, una placa = 15 mm, `blocsSVG()`), Llegir (número en lletres) i Construir (requadre per dibuixar els blocs; a les solucions, els blocs). Llegenda placa = 100 · barra = 10 · quadret = 1 a l'enunciat. Full de solucions a part.
+
+Canvis v0.56.3: 2 columnes; els blocs a escala fixa de 0,375 mm per unitat; la llegenda fa servir `.fb-quadret`. Per a infants amb dificultats visuals: «Exercicis per full» (4, 2 o 1).
+
+Canvis v0.56.4: totes les caselles de la fitxa fan la mateixa amplada i alçada (`.fb-cas`, 18 × 13 mm) i el requadre per dibuixar ocupa tota l'amplada.

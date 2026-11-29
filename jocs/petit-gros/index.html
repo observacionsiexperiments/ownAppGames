@@ -224,6 +224,18 @@
     .costat .casella { width: 100%; max-width: 8em; }
     @media (max-height: 500px) { .fletxa { font-size: .85rem; padding: .1em .6em; } }
     @media (orientation: portrait) and (max-width: 600px) { .fletxa { font-size: .72rem; padding: .1em .45em; } }
+
+    /* Fitxa per imprimir (v0.56.3): (petita ←) PARAULA (→ grossa) */
+    /* Columnes fixes (v0.56.5). Un sol sentit: 🐭 · opcions · PARAULA (o PARAULA · opcions · 🐘), les opcions una al
+       costat de l'altra. «Els dos»: 🐭 · opcions · PARAULA · opcions · 🐘, les opcions una sota l'altra. A totes les files igual. */
+    .fpg { display: grid; align-items: center; gap: 3mm; grid-template-columns: 8mm minmax(0, 1fr) 42mm; }
+    .fpg.aug { grid-template-columns: 42mm minmax(0, 1fr) 8mm; }
+    .fpg.dos { grid-template-columns: 8mm minmax(0, 1fr) 40mm minmax(0, 1fr) 8mm; }
+    .fpg-par { font-size: 15pt; font-weight: 800; padding: 1.5mm 2mm; border-radius: 2.5mm; border: .5mm solid #3B3355; background: #FFFBF3; text-align: center; white-space: nowrap; min-width: 0; }
+    .fpg .fu-op { height: 9mm; font-size: 11pt; }
+    .fpg-linia { height: 9mm; border-bottom: .5mm dashed #45D6E6; display: flex; align-items: flex-end; justify-content: center; font-weight: 800; color: #3E9A3A; font-size: 13pt; min-width: 0; }
+    .fpg-ico { font-size: 15pt; text-align: center; }
+    .fpg-maj .fpg-par, .fpg-maj .fu-op, .fpg-maj .fpg-linia { text-transform: uppercase; }
   </style>
 </head>
 <body>
@@ -290,6 +302,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const config = { nivell: 'facil', mode: 'dim', temps: 0, lletra: 'maj' };
@@ -397,6 +410,52 @@
     }
 
     // ---------------- Fàcil i Difícil: una paraula (o les dues formes) ----------------
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // Fàcil: s'encercla la forma bona entre 2 · Mitjà: s'uneixen amb línies (2 taulers de 5) · Difícil: s'escriu.
+    // Amb «Els dos», a l'esquerra la petita i a la dreta la grossa.
+    const NOM_NIV_PG = { facil: 'Fàcil · tria entre 2', mitja: 'Mitjà · uneix amb línies', dificil: 'Difícil · escriu-la' };
+    const NOM_MODE_PG = { dim: 'diminutiu', aug: 'augmentatiu', dos: 'diminutiu i augmentatiu' };
+    function casellaPG(p, t, sol) {
+      if (config.nivell === 'facil') {
+        const ops = p[`ops_${t}`];
+        return `<span class="fu-tria igual${config.mode === 'dos' ? ' vertical' : ''}" style="--n:${ops.length}">${ops.map(o => `<span class="fu-op${o === p[t] ? ' bona' : ''}">${format(o)}</span>`).join('')}</span>`;
+      }
+      return `<span class="fpg-linia">${sol ? format(p[t]) : ''}</span>`;
+    }
+    function petitPaper(q, sol) {
+      const maj = config.lletra === 'maj' ? ' fpg-maj' : '';
+      if (q.tauler) {
+        return `<div class="fu-ajuda" style="text-align:left">${q.t === 'dim' ? '🐭 Uneix cada paraula amb la seva forma petita' : '🐘 Uneix cada paraula amb la seva forma grossa'}</div>` +
+          Imprimir.uneix(q.ps.map(p => format(p.p)), q.ordre.map(i => format(q.ps[i][q.t])), q.ps.map((_, i) => q.ordre.indexOf(i)), sol, { maj: !!maj });
+      }
+      const p = q.p, par = `<span class="fpg-par">${format(p.p)}</span>`;
+      if (config.mode === 'dim') return `<div class="fpg${maj}"><span class="fpg-ico">🐭</span>${casellaPG(p, 'dim', sol)}${par}</div>`;
+      if (config.mode === 'aug') return `<div class="fpg aug${maj}">${par}${casellaPG(p, 'aug', sol)}<span class="fpg-ico">🐘</span></div>`;
+      return `<div class="fpg dos${maj}"><span class="fpg-ico">🐭</span>${casellaPG(p, 'dim', sol)}${par}${casellaPG(p, 'aug', sol)}<span class="fpg-ico">🐘</span></div>`;
+    }
+    Imprimir.preparar({
+      joc: 'petit-gros', titol: 'Petit o gros?', icona: '🐭🐘',
+      enunciat: () => (config.mode === 'aug' ? 'Fes cada paraula grossa (augmentatiu).' : config.mode === 'dim' ? 'Fes cada paraula petita (diminutiu).' : 'Fes cada paraula petita (🐭, a l\'esquerra) i grossa (🐘, a la dreta).') +
+        (config.nivell === 'facil' ? ' Encercla la forma bona.' : config.nivell === 'mitja' ? ' Uneix-les amb una línia.' : ' Escriu-la a la ratlla.'),
+      passos: () => ['Llegeix la paraula.', 'Per fer-la petita s\'hi afegeix -et o -eta; per fer-la grossa, -às o -assa.', config.nivell === 'facil' ? 'Encercla la que està ben escrita.' : config.nivell === 'mitja' ? 'Uneix-la amb la seva forma petita o grossa.' : 'Escriu la forma nova a la ratlla. Compte amb els canvis: peix → peixet, boca → boqueta.'],
+      opcions: () => `${NOM_NIV_PG[config.nivell]} · ${NOM_MODE_PG[config.mode]} · ${config.lletra === 'maj' ? 'MAJÚSCULA' : 'minúscula'}`,
+      generar: () => {
+        if (!PARAULES) { fetch('paraules.json').then(r => r.json()).then(d => { PARAULES = d.paraules; }).catch(() => {}); return { exercicis: ['Encara s\'estan carregant les paraules. Prem «🔄 Una altra» d\'aquí a un moment.'], solucions: [''], columnes: 1 }; }
+        usades = new Set();
+        let qs;
+        if (config.nivell === 'mitja') {
+          const ts = config.mode === 'dos' ? ['dim', 'aug'] : [config.mode, config.mode];
+          qs = ts.map(t => { const ps = agafar(5).filter(p => p[t]); return { tauler: true, t, ps, ordre: barrejar(ps.map((_, i) => i)) }; });
+        } else qs = agafar(10).map(p => {
+          const q = { ...p };
+          ['dim', 'aug'].forEach(t => { if (p[t]) q[`ops_${t}`] = barrejar([p[t], formaDolenta(p, t)]); });
+          return { p: q };
+        });
+        return { exercicis: qs.map(q => petitPaper(q, false)), solucions: qs.map(q => petitPaper(q, true)), columnes: 1 };
+      }
+    });
+    fetch('paraules.json').then(r => r.json()).then(d => { if (!PARAULES) PARAULES = d.paraules; }).catch(() => {});
+
     function pregunta() {
       const p = agafar(1)[0];
       const tipusLlista = config.mode === 'dos' ? ['dim', 'aug'] : [config.mode];

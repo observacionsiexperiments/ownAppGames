@@ -28,3 +28,7 @@ Lliure: 3 estrelles. Arbre més baixet: 3 estrelles amb el mínim de pisos, 2 am
 ## Contingut
 
 No té fitxer de contingut: els números i els arbres es generen sols.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `arbrePaper()` (SVG). Mode Completa: 2 arbres per fitxa, una columna; les caselles buides s'omplen. Full de solucions amb els números en verd. Amb passos per a «📘 Com es juga». Full de solucions a part.

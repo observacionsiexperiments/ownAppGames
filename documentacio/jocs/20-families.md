@@ -108,3 +108,7 @@ Ara hi ha 22 famílies.
 - **Un tema nou:** afegeix-lo a `temes` amb almenys 4 camps (per al Difícil). Perquè surti al Fàcil, almenys 2 camps han de tenir 3 paraules amb emoji.
 - **Una família nova:** afegeix-la a `families`, amb la base primer i almenys 3 paraules més. Per al Difícil calen 3 trampes, cada una amb la seva explicació. Només relacions lingüísticament correctes: si un dubte no es pot resoldre, millor no posar-la.
 - **Normes de contingut:** res bèl·lic ni violent, sexista, despectiu ni d'alcohol. Els oficis i les persones, en masculí i en femení barrejats.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `familiaPaper()`, 3 taulers per fitxa, una columna. Camps: el tema, les paraules a dalt i les capses amb tantes ratlles com paraules hi van (Difícil: també «No hi pertany»). Famílies: «Família de…» i el núvol; s'encerclen les de la família. Barrejat: alternant. `camps()` i `families()` exposen `pr.dades` perquè la fitxa faci servir el mateix generador. Amb passos per a «📘 Com es juga». Full de solucions a part.

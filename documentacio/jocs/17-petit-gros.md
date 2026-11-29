@@ -58,3 +58,9 @@ Ara n'hi ha 46 (37 amb augmentatiu). Al Fàcil només surten les regles `regular
 - Afegeix una entrada amb els quatre camps (i `arrel` si és especial).
 - No posis augmentatius de persones que puguin sonar despectius o sexistes: en aquests casos, `aug: null`.
 - Els diminutius també els fa servir **Busca l'intrús**.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `petitPaper()`. Fàcil: encerclar la forma bona entre 2. Mitjà: 2 taulers d'uneix de 5 (`Imprimir.uneix`). Difícil: escriure-la a la ratlla. Mode «les dues»: 🐭 a l'esquerra, la paraula al mig i 🐘 a la dreta (graella `minmax(0,1fr) auto minmax(0,1fr)`, les opcions poden saltar de línia). Amb passos per a «📘 Com es juga». Full de solucions a part.
+
+Canvis v0.56.5: fitxa en columnes fixes; amb «els dos», les opcions van una sota l'altra a cada costat.

@@ -93,3 +93,7 @@ Un sol fitxer, `problemes.json`, amb aquests apartats:
 - **Un problema de càlcul nou:** afegeix una plantilla a `calcul` amb una fórmula de la taula. No cal tocar el codi.
 - **Més noms, objectes, cartes o preguntes:** afegeix-los al seu apartat amb el mateix format.
 - **Una història nova:** a més del JSON, cal afegir els seus números a `VARS_HISTORIA` dins `index.html` (cada història té els seus).
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `problemaPaper()`: 5 problemes de càlcul (sense piràmide) i 1 de pregunta; ratlla «Càlcul» o operació per encerclar. Una columna. Amb passos per a «📘 Com es juga». Full de solucions a part.

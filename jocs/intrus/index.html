@@ -195,6 +195,21 @@
       #zona > .contingut { flex: 1 1 auto; justify-content: center; gap: clamp(10px, 2.4vh, 24px); }
       .op { padding: clamp(10px, 3vh, 30px) 8px; }
     }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    .fi-preg { font-size: 11pt; font-weight: 700; color: #6B6385; margin: 0 0 1.5mm; }
+    .fi-preg b { display: inline-block; min-width: 6mm; text-align: center; padding: 0 1.5mm; border-radius: 1.5mm; background: #FFF1DE; border: .3mm solid #F2B56B; color: #3B3355; }
+    .fi .fu-tria { margin: 0; flex-wrap: wrap; }
+    .fi .fu-op { height: auto; min-height: 9mm; padding: 1mm 3mm; font-size: 12.5pt; font-weight: 800; }
+    .fi.dib .fu-op { flex-direction: column; gap: .5mm; padding: 1.5mm 2.5mm; font-size: 9.5pt; }
+    .fi.dib .fu-op i { font-style: normal; font-size: 22pt; line-height: 1; }
+    .fi-motius { margin-top: 2.5mm; display: flex; flex-direction: column; gap: 1.2mm; font-size: 10.5pt; }
+    .fi-motius span { display: flex; align-items: center; gap: 2mm; }
+    .fi-motius span::before { content: ""; flex: none; width: 4mm; height: 4mm; border: .4mm solid #3B3355; border-radius: 1mm; background: #FFFFFF; }
+    .amb-solucions .fi-motius span.bona::before { content: "✓"; display: grid; place-items: center; font-size: 9pt; font-weight: 900; color: #FFFFFF; background: #3E9A3A; border-color: #3E9A3A; }
+    .fi-exp { display: none; margin-top: 1.5mm; font-size: 9.5pt; color: #3E9A3A; }
+    .amb-solucions .fi-exp { display: block; }
+    .fi-maj .fu-op { text-transform: uppercase; }
   </style>
 </head>
 <body>
@@ -257,6 +272,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const RONDES = 10;
@@ -533,6 +549,37 @@
       }
       return null;
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // 10 grups de 4: s'encercla el que no hi encaixa (Fàcil, amb dibuixos). Difícil: 6 grups i també es marca per què.
+    // Al full de solucions, l'explicació de cada un.
+    function intrusPaper(r, sol) {
+      const dib = facil();
+      const preg = r.retol ? `Quin${dib ? '' : 'a'} NO comença per <b>${r.retol}</b>?` : '';
+      const ops = r.mots.map((p, i) => `<span class="fu-op${i === r.t ? ' bona' : ''}">${dib ? `<i>${MOTS.get(p).e}</i>` : ''}${format(p)}</span>`).join('');
+      const motius = r.motius ? '<div class="fi-motius">' + r.motius.map(m => `<span${m.bo ? ' class="bona"' : ''}>${m.t}</span>`).join('') + '</div>' : '';
+      const exp = sol && r.exp ? `<div class="fi-exp">${String(r.exp).replace(/<[^>]+>/g, '')}</div>` : '';
+      return `<div class="fi${dib ? ' dib' : ''}${config.lletra === 'maj' ? ' fi-maj' : ''}">${preg ? `<p class="fi-preg">${preg}</p>` : ''}<div class="fu-tria">${ops}</div>${motius}${exp}</div>`;
+    }
+    Imprimir.preparar({
+      joc: 'intrus', titol: 'Busca l\'intrús', icona: '🕵️‍♀️',
+      enunciat: () => facil() ? 'A cada grup hi ha un dibuix que no va amb els altres. Encercla\'l.'
+        : config.nivell === 'dificil' ? 'Encercla la paraula que no va amb les altres i marca per què no hi encaixa.'
+        : 'A cada grup hi ha una paraula que no va amb les altres. Encercla-la.',
+      passos: () => [
+        facil() ? 'Mira els quatre dibuixos i digues el nom de cada un.' : 'Llegeix les quatre paraules.',
+        'Pensa què tenen en comú: el grup, com comencen, com acaben…',
+        facil() ? 'Encercla el dibuix que no hi encaixa.' : 'Encercla la paraula que no hi encaixa.',
+        ...(config.nivell === 'dificil' ? ['Marca amb una creu per què no hi encaixa.'] : [])],
+      opcions: () => `${{ facil: 'Fàcil · dibuixos', mitja: 'Mitjà · paraules', dificil: 'Difícil · i per què' }[config.nivell]} · ${config.lletra === 'maj' ? 'MAJÚSCULA' : 'minúscula'}`,
+      generar: () => {
+        if (!D) { carregar().catch(() => {}); return { exercicis: ['Encara s\'estan carregant les paraules. Prem «🔄 Una altra» d\'aquí a un moment.'], solucions: [''], columnes: 1 }; }
+        usades = new Set(); ultimCriteri = null;
+        const rs = []; for (let i = 0; i < (config.nivell === 'dificil' ? 6 : RONDES); i++) { const r = crearRonda(); if (r) rs.push(r); }
+        return { exercicis: rs.map(r => intrusPaper(r, false)), solucions: rs.map(r => intrusPaper(r, true)), columnes: facil() ? 2 : 1 };
+      }
+    });
+    carregar().catch(() => {});
 
     // ---------------- Ronda ----------------
     function seguent() {

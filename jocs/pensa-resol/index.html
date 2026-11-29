@@ -296,6 +296,17 @@
       .enunciat .text { font-size: clamp(1.05rem, 5vw, 1.4rem); }
       .opcio { font-size: clamp(1.5rem, 8vw, 2.4rem); min-height: clamp(56px, 9vh, 100px); }
     }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    .fpr { display: flex; flex-direction: column; gap: 2.5mm; font-size: 12.5pt; }
+    .fpr-maj .fpr-text, .fpr-maj .fpr-preg li { text-transform: uppercase; }
+    .fpr-text { margin: 0; line-height: 1.45; }
+    .fpr-resp { display: flex; align-items: center; gap: 3mm 6mm; flex-wrap: wrap; font-weight: 700; }
+    .fpr-resp .fu-casella { min-width: 18mm; height: 11mm; }
+    .fpr-calcul { flex: 1 1 60mm; height: 11mm; border-bottom: .4mm dashed #B9B2C9; }
+    .fpr-preg { margin: 0; padding-left: 6mm; display: flex; flex-direction: column; gap: 1.5mm; }
+    .fpr-preg li { padding: .5mm 2mm; border-radius: 2mm; width: fit-content; }
+    .amb-solucions .fpr-preg li.no { outline: .8mm solid #3E9A3A; background: #CAFFBF; }
   </style>
 </head>
 <body>
@@ -384,6 +395,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const RONDA = 10;
@@ -453,6 +465,50 @@
       seguent();
       window.scrollTo({ top: 0 });
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // 6 problemes amb el nivell triat: 5 de càlcul (de problemes.json, sense la piràmide) i 1 «quina pregunta NO es pot
+    // respondre?». Cartes, monedes i «quin no hi encaixa» només són al joc.
+    const NOM_NIV_PR = { facil: 'Fàcil (fins a 10)', mitja: 'Mitjà (fins a 20)', dificil: 'Difícil (fins a 100)' };
+    const SIGNES_PR = ['+', '−', '×', '÷'];
+    function problemaPaper(q, sol) {
+      const maj = config.lletra === 'maj' ? ' fpr-maj' : '';
+      if (q.tipus === 'pregunta')
+        return `<div class="fpr${maj}"><p class="fpr-text">${q.dades}</p><b>Quina pregunta NO es pot respondre? Encercla-la.</b>` +
+          `<ol class="fpr-preg" type="a">${q.preguntes.map(x => `<li class="${x.no ? 'no' : ''}">${x.p}</li>`).join('')}</ol></div>`;
+      let h = `<div class="fpr${maj}"><p class="fpr-text">${q.text}</p><div class="fpr-resp">`;
+      if (config.tria === 'si' && q.op) {
+        const signes = config.nivell === 'dificil' ? SIGNES_PR : ['+', '−'];
+        h += '<span>Operació:</span><span class="fu-tria" style="margin:0">' + signes.map(x => `<span class="fu-op${x === q.op ? ' bona' : ''}">${x}</span>`).join('') + '</span>';
+      } else h += '<span>Càlcul:</span><span class="fpr-calcul"></span>';
+      return h + `<span>Resposta:</span><span class="fu-casella">${sol ? q.valor : ''}</span>${q.unitat ? `<span>${q.unitat}</span>` : ''}</div></div>`;
+    }
+    Imprimir.preparar({
+      joc: 'pensa-resol', titol: 'Pensa i resol', icona: '🤔',
+      enunciat: 'Llegeix cada problema a poc a poc, pensa quina operació cal i resol-lo.',
+      passos: () => ['Llegeix el problema dues vegades. Què et pregunta?', config.tria === 'si' ? 'Encercla l\'operació que cal fer (+, −…).' : 'Escriu el càlcul a la ratlla (pots fer un dibuix al costat).', 'Escriu el resultat a la casella. Té sentit la resposta?'],
+      consell: 'Si costa, es pot dibuixar el problema: boletes, ratlletes o els objectes de què parla.',
+      opcions: () => `${NOM_NIV_PR[config.nivell]}${config.tria === 'si' ? ' · tria l\'operació' : ''} · ${config.lletra === 'maj' ? 'MAJÚSCULA' : 'minúscula'}`,
+      generar: () => {
+        if (!DADES) { carregar().catch(() => {}); return { exercicis: ['Encara s\'estan carregant els problemes. Prem «🔄 Una altra» d\'aquí a un moment.'], solucions: [''], columnes: 1 }; }
+        const nv = config.nivell;
+        const plants = barrejar(DADES.calcul.filter(p => p.nivells.includes(nv) && p.f !== 'piramide'));
+        const vistes = new Set(), triats = [];
+        plants.forEach(p => { if (!vistes.has(p.f)) { vistes.add(p.f); triats.push(p); } });
+        plants.forEach(p => { if (!triats.includes(p)) triats.push(p); });
+        const qs = triats.slice(0, 5).map(pl => {
+          const nom = nouNom(), g = FORMULES[pl.f](pl, nv);
+          return { tipus: 'calcul', text: omplir(pl.text, { ...g.v, ...nom }), valor: g.valor, op: g.op, unitat: pl.unitat || '' };
+        });
+        const pl = barrejar(DADES.preguntes)[0], M = MAX[nv], nom = nouNom();
+        const [a, b] = rangResta(Math.max(M, 10)), c = aleatori(1, Math.min(a + b - 1, nv === 'dificil' ? 30 : 5));
+        const v = { a, b, c, ...nom };
+        let si = barrejar(pl.si); if (nv === 'facil') si = si.slice(0, 2);
+        qs.splice(aleatori(1, 4), 0, { tipus: 'pregunta', dades: omplir(pl.dades, v), preguntes: barrejar([...si.map(([p]) => ({ p: omplir(p, v) })), { p: omplir(pl.no, v), no: true }]) });
+        return { exercicis: qs.map(q => problemaPaper(q, false)), solucions: qs.map(q => problemaPaper(q, true)), columnes: 1 };
+      }
+    });
+    carregar().catch(() => {});
 
     // ---------------- La ronda: 10 problemes barrejats ----------------
     function ferRonda() {

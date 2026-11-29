@@ -52,3 +52,9 @@ Ara hi ha 95 grups i 143 paraules. Els grups units per contraris formen «famíl
 - **Un sinònim nou:** afegeix la paraula al grup que toca.
 - **Un grup nou:** dona-li un `id` i, si té contrari, posa'l als dos grups (cada grup ha de tenir l'altre a `contraris`).
 - També el fa servir **Busca l'intrús** per als criteris de vocabulari, però aquell joc té la seva pròpia llista de sinònims.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). Fàcil: `facilPaper()`, 10 paraules amb opcions per encerclar. Mitjà (3 taulers de 4) i Difícil (2 de 6): uneix amb línies (`Imprimir.uneix`); a les solucions, les línies sobre les mateixes posicions. Amb passos per a «📘 Com es juga». Full de solucions a part.
+
+Canvis v0.56.5: a la fitxa del Fàcil, el rètol va a sobre de la paraula i les 4 opcions són caixes iguals; als taulers d'unir, totes les peces fan la mateixa amplada.

@@ -23,3 +23,7 @@ Les fitxes triades es posen blaves i, dins de la caixa del missatge (a dalt, en 
 ## Contingut
 
 No té fitxer de contingut: els objectius i les fitxes es generen sols. La configuració de nivells és al principi del codi (`NIVELLS` i `SUMANDS`).
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `cadenaPaper()`: les cadenes de la partida (`config.cadenes`), una columna; nota al full de solucions (`notaSolucions`). Amb passos per a «📘 Com es juga». Full de solucions a part.

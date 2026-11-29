@@ -126,3 +126,7 @@ Les rondes no estan escrites una a una: el joc les munta a partir de la fitxa de
 - **Una rima nova:** afegeix el final a `rimes` i assegura't que hi hagi 3 paraules o més que hi acabin.
 - **Més vocabulari:** sinònims, parts i escales d'intensitat s'amplien afegint entrades amb el mateix format.
 - Després de canviar el fitxer, convé generar moltes rondes per comprovar que no n'hi ha cap d'ambigua (Claude ho fa amb una prova automàtica).
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `intrusPaper()`: grups de 4 per encerclar l'intrús (Fàcil amb dibuixos, 2 columnes; Mitjà, paraules, 1 columna). Difícil: 6 grups i, a sota, els 3 motius per marcar (☐). Al full de solucions, l'explicació de cada grup. Amb passos per a «📘 Com es juga». Full de solucions a part.

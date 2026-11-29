@@ -155,6 +155,18 @@
       main.joc.ple .peu.franja > .botons-peu { flex-direction: row; justify-content: center; gap: 6px; }
       main.joc.ple .peu.franja > .botons-peu .btn { flex: 1 1 0; padding: 8px 6px; font-size: .95rem; }
     }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    .fpa-abc { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 1mm; width: 100%; margin-top: 1.5mm; }
+    .fpa-abc span { display: flex; flex-direction: column; align-items: center; padding: .5mm 0; border-radius: 1.5mm; background: #FFFFFF;
+      border: .3mm solid #9BF6FF; font-size: 15pt; line-height: 1.1; }
+    .fpa-abc b { font-size: 10pt; }
+    .fpa { display: flex; gap: 1.5mm; flex-wrap: wrap; justify-content: center; }
+    .fpa > span { display: flex; flex-direction: column; align-items: center; gap: 1mm; }
+    .fpa i { font-style: normal; font-size: 18pt; line-height: 1; }
+    .fpa .fu-casella { min-width: 10mm; width: 10mm; padding: 0; }
+    .fpa-maj .fu-casella, .fpa-abc.fpa-maj b { text-transform: uppercase; }
+    .fpa-min .fu-casella, .fpa-abc.fpa-min b { text-transform: lowercase; }
   </style>
 </head>
 <body>
@@ -211,6 +223,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     // L'abecedari i les paraules són a dades.json (fàcil d'ampliar sense tocar aquest fitxer)
     const $ = id => document.getElementById(id);
@@ -254,6 +267,32 @@
       window.scrollTo({ top: 0 });
     });
     $('btn-nova').addEventListener('click', () => { clearTimeout(seguent); Celebracio.tancar(); $('pantalla-joc').hidden = true; $('pantalla-inici').hidden = false; });
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // Un abecedari de dibuixos per a tota la fitxa (a l'enunciat) i 10 paraules del nivell triat: sota cada dibuix,
+    // la lletra amb què comença. Al Difícil, l'abecedari no porta lletres (cal pensar el so).
+    let taulaPaper = null;
+    const NOM_NIV_PA = { facil: 'Fàcil · 3 o 4 lletres', mitja: 'Mitjà · 5 o 6 lletres', dificil: 'Difícil · 7 o més, sense lletres a la taula' };
+    const majPA = () => config.lletra === 'majuscula' ? 'fpa-maj' : 'fpa-min';
+    function paraulaPaper(p, sol) {
+      return `<div class="fpa ${majPA()}">` + Array.from(p.paraula.normalize('NFC')).map(c =>
+        `<span><i>${taulaPaper[base(c)][0]}</i><span class="fu-casella">${sol ? c : ''}</span></span>`).join('') + '</div>';
+    }
+    Imprimir.preparar({
+      joc: 'paraula-amagada', titol: 'Paraula amagada', icona: '🔍',
+      enunciat: () => '<span>Cada dibuix amaga la lletra amb què comença el seu nom. Busca\'l a l\'abecedari i escriu la lletra a sota.</span>' +
+        (taulaPaper ? `<span class="fpa-abc ${majPA()}">` + Object.keys(ABC).map(l => `<span>${taulaPaper[l][0]}${config.nivell === 'dificil' ? '' : `<b>${l}</b>`}</span>`).join('') + '</span>' : ''),
+      passos: () => ['Mira el primer dibuix de la paraula.', config.nivell === 'dificil' ? 'Digues-ne el nom en veu alta: amb quin so comença? Escriu aquella lletra.' : 'Busca el mateix dibuix a l\'abecedari de dalt i mira quina lletra té.', 'Escriu la lletra a sota del dibuix. Quan les tinguis totes, llegeix la paraula!'],
+      opcions: () => `${NOM_NIV_PA[config.nivell]} · ${config.lletra === 'majuscula' ? 'MAJÚSCULA' : 'minúscula'}`,
+      generar: () => {
+        if (!PARAULES.length) return { exercicis: ['Encara s\'estan carregant les dades. Prem «🔄 Una altra» d\'aquí a un moment.'], solucions: [''], columnes: 1 };
+        taulaPaper = {};
+        for (const [l, dibs] of Object.entries(ABC)) taulaPaper[l] = dibs[aleatori(0, dibs.length - 1)];
+        const [min, max] = NIVELLS[config.nivell];
+        const ps = barrejar(PARAULES.filter(p => { const n = llarg(p.paraula); return n >= min && n <= max; })).slice(0, RONDA);
+        return { exercicis: ps.map(p => paraulaPaper(p, false)), solucions: ps.map(p => paraulaPaper(p, true)), columnes: config.nivell === 'facil' ? 2 : 1 };
+      }
+    });
 
     // ---------------- Paraula nova ----------------
     function novaParaula() {

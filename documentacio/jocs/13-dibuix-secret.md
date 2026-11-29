@@ -41,3 +41,7 @@ Un sol fitxer, `dibuixos.json`:
 - **Un dibuix nou:** afegeix un objecte a la mida que toca, amb tantes files com la mida i cada fila amb tants caràcters com la mida (6, 10 o 13).
 - Fes servir només les lletres de `colors`. Per a un color nou, afegeix-lo a `colors` amb el seu nom.
 - El joc no repeteix l'últim dibuix de cada mida.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `dibuixPaper()`: la graella i la llista de colors (per lletres o per operacions). Al full de solucions, el dibuix pintat. Amb passos per a «📘 Com es juga». Full de solucions a part.

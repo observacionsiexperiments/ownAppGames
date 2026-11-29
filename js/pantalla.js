@@ -157,13 +157,34 @@
       if (!el) return;
       if (el.tagName === 'A') location.href = el.href; else el.click();
     });
+    // «← Inici» de dalt (v0.56.1): durant la partida torna a les opcions del joc («← Opcions», fa el mateix que
+    // «↺ Nova partida»); des de les opcions, a la pantalla d'inici.
+    const enllac = barra.querySelector('a');
+    const opcions = document.querySelector('main .inici');
+    const nova = () => document.getElementById('btn-nova') || document.getElementById('btn-nou');
+    const aLaPartida = () => !!(opcions && nova() && !visible(opcions));
+    if (enllac && opcions && nova()) {
+      const textInici = enllac.textContent;
+      const posarText = () => {
+        const t = aLaPartida() ? '← Opcions' : textInici;
+        if (enllac.textContent !== t) enllac.textContent = t;
+        enllac.title = aLaPartida() ? 'Torna a les opcions del joc' : 'Torna a la pantalla d\'inici';
+      };
+      posarText();
+      new MutationObserver(posarText).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    }
     document.addEventListener('click', e => {
       const el = e.target.closest('#btn-nova, #btn-nou, nav.barra-joc a');
       if (!el) return;
       if (el.matches('#btn-nova, #btn-nou') && !el.closest('#pantalla-joc, main')) return;
-      if (!enCurs()) { tocat = false; return; }
+      const desti = el === enllac && aLaPartida() ? nova() : el;
+      if (!enCurs()) {
+        tocat = false;
+        if (desti !== el) { e.preventDefault(); e.stopImmediatePropagation(); desti.click(); }
+        return;
+      }
       e.preventDefault(); e.stopImmediatePropagation();
-      pendent = el; fs.obrir();
+      pendent = desti; fs.obrir();
     }, true);
     // Començar una partida nova: encara no s'ha tocat res
     document.addEventListener('click', e => { if (e.target.closest('#btn-comencar')) { tocat = false; desaRecent(id); } }, true);

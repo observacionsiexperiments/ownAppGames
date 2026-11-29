@@ -216,6 +216,16 @@
       .paraula-gran span { font-size: clamp(2rem, 11vw, 3.4rem); }
       .opcio { font-size: clamp(1.05rem, 5vw, 1.5rem); min-height: clamp(52px, 9vh, 90px); }
     }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    /* Columnes fixes (v0.56.5): (rètol a sobre de la paraula) · 4 opcions iguals */
+    .fsi { display: grid; grid-template-columns: 40mm minmax(0, 1fr); align-items: center; gap: 4mm; }
+    .fsi-cap { display: flex; flex-direction: column; align-items: flex-start; gap: 1.2mm; min-width: 0; }
+    .fsi-ret { font-size: 9pt; font-weight: 800; padding: .8mm 2.5mm; border-radius: 2mm; border: .4mm solid #45D6E6; background: #EAFBFD; white-space: nowrap; }
+    .fsi-ret.contrari { border-color: #F2B56B; background: #FFF1DE; }
+    .fsi-par { font-size: 15pt; font-weight: 800; white-space: nowrap; }
+    .fsi .fu-op { height: 9mm; font-size: 11pt; }
+    .fsi-maj .fsi-par, .fsi-maj .fu-op { text-transform: uppercase; }
   </style>
 </head>
 <body>
@@ -300,6 +310,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const config = { nivell: 'facil', mode: 'sin', mes: 'no', temps: 0, lletra: 'maj', veu: 'no' };
@@ -405,6 +416,60 @@
     }
 
     // ---------------- Fàcil: una paraula i 4 opcions ----------------
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // Fàcil: 10 paraules, s'encercla la que vol dir el mateix (o el contrari). Mitjà i Difícil: taulers d'unir amb
+    // línies (3 de 4 parelles o 2 de 6). Les paraules surten dels mateixos grups que el joc.
+    const NOM_NIV_SI = { facil: 'Fàcil', mitja: 'Mitjà', dificil: 'Difícil' };
+    const NOM_MODE_SI = { sin: 'sinònims (el mateix)', ant: 'antònims (el contrari)', barr: 'barrejat' };
+    const retolPaper = rel => `<span class="fsi-ret${rel === 'ant' ? ' contrari' : ''}">${rel === 'sin' ? '＝ EL MATEIX' : '≠ EL CONTRARI'}</span>`;
+    function facilPaper() {
+      let rel = relacio();
+      const volDues = config.mes === 'si' && Math.random() < .5;
+      let cand = grupsPossibles(rel, volDues);
+      if (!cand.length) { rel = rel === 'sin' ? 'ant' : 'sin'; cand = grupsPossibles(rel, volDues); }
+      const g = triar(cand);
+      const w = triar(g.paraules.filter(x => bones(g, x, rel).length >= (volDues ? 2 : 1)));
+      const correctes = barrejar(bones(g, w, rel)).slice(0, volDues ? 2 : 1);
+      const falses = barrejar(G.filter(x => COMP[x.id] !== COMP[g.id])).slice(0, 4 - correctes.length).map(x => triar(x.paraules));
+      return { tipus: 'facil', rel, w, correctes, opcions: barrejar([...correctes, ...falses]) };
+    }
+    function taulerPaper(n, rel) {
+      const usats = new Set(), parelles = [];
+      for (const g of barrejar(grupsPossibles(rel, false))) {
+        if (parelles.length >= n) break;
+        if (usats.has(COMP[g.id])) continue;
+        const w = triar(g.paraules.filter(x => bones(g, x, rel).length)); if (!w) continue;
+        usats.add(COMP[g.id]); parelles.push([w, triar(bones(g, w, rel))]);
+      }
+      return { tipus: 'tauler', rel, parelles, ordre: barrejar(parelles.map((_, i) => i)) };
+    }
+    function sinonimPaper(q, sol) {
+      const f = format;
+      if (q.tipus === 'facil')
+        return `<div class="fsi${config.lletra === 'maj' ? ' fsi-maj' : ''}"><span class="fsi-cap">${retolPaper(q.rel)}<span class="fsi-par">${f(q.w)}</span></span><span class="fu-tria igual" style="--n:${q.opcions.length}">` +
+          q.opcions.map(o => `<span class="fu-op${q.correctes.includes(o) ? ' bona' : ''}">${f(o)}</span>`).join('') + '</span></div>';
+      return `<div>${retolPaper(q.rel)}</div>` + Imprimir.uneix(q.parelles.map(p => f(p[0])), q.ordre.map(i => f(q.parelles[i][1])), q.parelles.map((_, i) => q.ordre.indexOf(i)), sol, { maj: config.lletra === 'maj' });
+    }
+    Imprimir.preparar({
+      joc: 'sinonims', titol: 'Sinònims i antònims', icona: '🔁',
+      enunciat: () => config.nivell === 'facil' ? 'Llegeix la paraula i encercla la que vol dir el mateix (＝) o el contrari (≠).' : 'Uneix amb una línia cada paraula de l\'esquerra amb la de la dreta que vol dir el mateix (＝) o el contrari (≠).',
+      passos: () => ['Mira el rètol: ＝ vol dir «el mateix» i ≠ vol dir «el contrari».', config.nivell === 'facil' ? 'Llegeix la paraula gran i les opcions.' : 'Llegeix una paraula de l\'esquerra i busca la seva parella a la dreta.', config.nivell === 'facil' ? 'Encercla la que vol dir el mateix (o el contrari).' + (config.mes === 'si' ? ' De vegades n\'hi ha dues!' : '') : 'Uneix els dos punts amb una línia.'],
+      consell: 'Per saber si vol dir el mateix, es pot dir una frase amb la paraula i canviar-la per l\'altra.',
+      opcions: () => `${NOM_NIV_SI[config.nivell]} · ${NOM_MODE_SI[config.mode]} · ${config.lletra === 'maj' ? 'MAJÚSCULA' : 'minúscula'}`,
+      generar: () => {
+        if (!G) { carregar().catch(() => {}); return { exercicis: ['Encara s\'estan carregant les paraules. Prem «🔄 Una altra» d\'aquí a un moment.'], solucions: [''], columnes: 1 }; }
+        let qs;
+        if (config.nivell === 'facil') qs = Array.from({ length: 10 }, facilPaper);
+        else {
+          const [quants, n] = config.nivell === 'mitja' ? [3, 4] : [2, 6];
+          const inici = triar(['sin', 'ant']);
+          qs = Array.from({ length: quants }, (_, i) => taulerPaper(n, config.mode === 'barr' ? (i % 2 ? (inici === 'sin' ? 'ant' : 'sin') : inici) : config.mode));
+        }
+        return { exercicis: qs.map(q => sinonimPaper(q, false)), solucions: qs.map(q => sinonimPaper(q, true)), columnes: 1 };
+      }
+    });
+    carregar().catch(() => {});
+
     function preguntaFacil() {
       let rel = relacio();
       const volDues = config.mes === 'si' && Math.random() < .5;

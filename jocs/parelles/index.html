@@ -114,6 +114,7 @@
       main .inici h2.titol { margin: 4px 0 4px; font-size: .95rem; }
       .opcions button { min-height: 38px; }
     }
+
   </style>
 </head>
 <body>
@@ -180,6 +181,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const CLAU_OPCIONS = 'appjocs.parelles.opcions';
@@ -238,6 +240,28 @@
       }
       return ops;
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // En paper no es giren fitxes: cada operació s'uneix amb una línia amb el seu resultat. Les parelles triades
+    // es reparteixen en dos taulers (6 → 3 i 3, 8 → 4 i 4, 10 → 5 i 5). Cada resultat surt un sol cop.
+    function taulerParelles(ops, sol) {
+      return Imprimir.uneix(ops.map(o => o.text), ops.ordre.map(i => ops[i].v), ops.map((_, i) => ops.ordre.indexOf(i)), sol);
+    }
+    Imprimir.preparar({
+      joc: 'parelles', titol: 'Parelles de càlcul', icona: '🧠',
+      enunciat: 'Uneix amb una línia cada operació amb el seu resultat.',
+      passos: ['Fes la primera operació de l\'esquerra.', 'Busca el resultat a la dreta.', 'Uneix-los amb una línia de punt a punt.', 'Fes el mateix amb totes. Cada resultat només va amb una operació.'],
+      opcions: () => `${{ facil: 'Fàcil · sumes fins a 10', mitja: 'Mitjà · sumes i restes fins a 20', dificil: 'Difícil · fins a 100 i taules del 2, 5 i 10' }[config.nivell]} · ${N()} parelles`,
+      generar: () => {
+        const totes = crearOperacions(N()), m = N() / 2;
+        const taulers = [totes.slice(0, m), totes.slice(m)].map(t => {
+          // Els resultats, barrejats: mai al costat de la seva operació
+          let ordre; for (let k = 0; k < 50; k++) { ordre = barrejar(t.map((_, i) => i)); if (ordre.every((x, i) => x !== i)) break; }
+          t.ordre = ordre; return t;
+        });
+        return { exercicis: taulers.map(t => taulerParelles(t, false)), solucions: taulers.map(t => taulerParelles(t, true)), columnes: 1 };
+      }
+    });
 
     // ---------------- Començar ----------------
     $('btn-comencar').addEventListener('click', comencar);

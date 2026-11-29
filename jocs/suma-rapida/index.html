@@ -212,6 +212,16 @@
     @media (min-width: 601px) and (min-height: 501px) { .fitxa { font-size: clamp(2.2rem, min(7vw, 11vh), 6rem); } }
     @media (orientation: portrait) and (min-width: 601px) and (min-height: 501px) { .fitxa { font-size: clamp(2.6rem, 11vw, 6rem); } }
     @media (orientation: portrait) and (max-width: 600px) { .fitxa { font-size: clamp(2rem, min(13vw, 7vh), 3.6rem); } }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    .fs { display: flex; align-items: center; gap: 5mm; }
+    .fs-obj { flex: none; display: grid; place-items: center; width: 18mm; height: 18mm; border-radius: 50%;
+      background: #FFD6A5; border: .6mm solid #F2B56B; font-weight: 900; font-size: 18pt; }
+    .fs-quants { display: block; font-size: 9pt; color: #6B6385; margin-bottom: 1.5mm; }
+    .fs-fitxes { display: flex; flex-wrap: wrap; gap: 2mm; }
+    .fs-fitxa { display: grid; place-items: center; min-width: 12mm; height: 12mm; padding: 0 1mm; border-radius: 2.5mm;
+      background: #FFFFFF; border: .5mm solid #EADFD2; font-weight: 800; font-size: 14pt; }
+    .amb-solucions .fs-fitxa.bona { background: #CAFFBF; border-color: #8ED98A; }
   </style>
 </head>
 <body>
@@ -307,6 +317,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     // Nivell = fins a quin número pot arribar l'objectiu. `unitat`: amb números rodons, els de Molt fàcil
@@ -445,6 +456,30 @@
       });
       return { objectiu: obj, parts, sobren };
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // Tantes cadenes com les triades; l'infant pinta les fitxes que sumades donen el número gran.
+    // A les solucions es pinta una manera de fer-ho (n'hi pot haver més d'una).
+    const NOM_NIVELL_SR = { moltfacil: 'Molt fàcil (fins a 20)', facil: 'Fàcil (fins a 50)', mitja: 'Mitjà (fins a 100)', dificil: 'Difícil (fins a 100)' };
+    function cadenaPaper(c, sol) {
+      return `<div class="fs"><span class="fs-obj">${c.objectiu}</span><div><span class="fs-quants">Pinta ${c.text}</span><div class="fs-fitxes">` +
+        c.fitxes.map(f => `<span class="fs-fitxa${f.bona ? ' bona' : ''}">${f.v}</span>`).join('') + '</div></div></div>';
+    }
+    Imprimir.preparar({
+      joc: 'suma-rapida', titol: 'Suma ràpida', icona: '⚡',
+      enunciat: 'Pinta les fitxes que, sumades, donen el número gran.',
+      notaSolucions: 'De vegades hi ha més d\'una manera de fer-ho: aquí en surt una.',
+      passos: () => ['Mira el número gran: és la suma que has de fer.', `Busca ${SUMANDS[config.sumands].text} de les fitxes que, sumats, hi arribin.`, 'Pinta aquestes fitxes. Comprova la suma!'],
+      opcions: () => `${NOM_NIVELL_SR[config.nivell]} · ${SUMANDS[config.sumands].text} · ${config.fitxes} fitxes` + (config.rodons !== 'no' ? ' · números rodons' : ''),
+      generar: () => {
+        const cs = Array.from({ length: config.cadenes }, () => {
+          const sm = SUMANDS[config.sumands], k = aleatori(sm.min, sm.max);
+          const g = generar(k, Math.max(config.fitxes, k + 2) - k);
+          return { objectiu: g.objectiu, text: sm.text, fitxes: barrejar([...g.parts.map(v => ({ v, bona: true })), ...g.sobren.map(v => ({ v }))]) };
+        });
+        return { exercicis: cs.map(c => cadenaPaper(c, false)), solucions: cs.map(c => cadenaPaper(c, true)), columnes: 1 };
+      }
+    });
 
     function novaCadena() {
       const sm = SUMANDS[config.sumands];

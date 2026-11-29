@@ -53,3 +53,7 @@ El tema **Festes i cultura** (40 paraules) té festes i tradicions, personatges 
 - **Una paraula nova:** afegeix-la a `paraules` del tema. El nivell surt sol de la llargada.
 - **Un tema nou:** crea `temes/<id>.json` i afegeix-lo a `temes.json`. Si un tema no té 10 paraules d'un nivell, el joc completa amb les de llargada més propera.
 - **Imatges:** `recursos/<tema>/<id>.webp`, tal com explica `recursos/LLEGEIX-ME.md`.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `anagramaPaper()`: el dibuix (Fàcil) o la pista, les lletres barrejades i les caselles. 2 columnes. Amb passos per a «📘 Com es juga». Full de solucions a part.

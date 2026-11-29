@@ -27,3 +27,7 @@ Partint sempre per la meitat es troba en `ceil(log2(MAX))` intents (7 a l'1–10
 ## Contingut
 
 No té fitxer de contingut: el número es tria a l'atzar i les pistes es calculen al moment.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). En paper no hi ha qui digui «més gran» o «més petit»: **endevinalles de números** (`endevinalla()`, classes `.fen`). 6 per fitxa, en 2 columnes. Pistes a l'atzar que, juntes, només deixen un número (de 2 a 4 pistes): més gran que / més petit que (arrodonits a 5 si el nivell passa de 20), parell/senar, desenes, «acaba en», les xifres sumen, una o dues xifres, «comptant de 5 en 5 hi arribes», «està entre l'A i el B» (finestra de 3). No hi ha pistes que ho diguin tot soles («va just abans del…»). A l'1–20, una tira de l'1 al 20 per anar ratllant. Casella «És el ___». Amb passos per a «📘 Com es juga». Full de solucions a part.

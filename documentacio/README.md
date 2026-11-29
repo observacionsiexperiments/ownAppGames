@@ -15,10 +15,10 @@ Aquesta carpeta no es publica amb l'app: només és al repositori.
 | 1    | [🔢 Endevina el número](jocs/01-endevina-numero.md) | Xifres  | No                                      |
 | 2    | [🌳 L'arbre dels números](jocs/02-arbre-numeros.md) | Xifres  | No                                      |
 | 3    | [🔺 La piràmide de números](jocs/03-piramide.md)    | Xifres  | No                                      |
-| 4    | [🧩 El quadre numèric](jocs/04-quadre-numeric.md)   | Xifres  | No                                      |
+| 4    | [💯 El quadre numèric](jocs/04-quadre-numeric.md)   | Xifres  | No                                      |
 | 5    | [📖 Llegeix i tria](jocs/05-paraules.md)            | Lletres | Llista dins `index.html`                |
 | 6    | [⚡ Suma ràpida](jocs/06-suma-rapida.md)            | Xifres  | No                                      |
-| 7    | [🔎 Gran o petit?](jocs/07-gran-petit.md)           | Xifres  | No                                      |
+| 7    | [⚖️ Gran o petit?](jocs/07-gran-petit.md)           | Xifres  | No                                      |
 | 8    | [✅ Veritat o mentida?](jocs/08-veritat-mentida.md) | Lletres | `temes.json` + `temes/*.json`           |
 | 9    | [🔀 Anagrames](jocs/09-anagrames.md)                | Lletres | `temes.json` + `temes/*.json`           |
 | 10   | [🧮 Quin número falta?](jocs/10-quin-numero.md)     | Xifres  | No                                      |
@@ -29,11 +29,11 @@ Aquesta carpeta no es publica amb l'app: només és al repositori.
 | 15   | [👏 Pica paraules](jocs/15-pica-paraules.md)        | Lletres | `paraules.json`                         |
 | 16   | [🔁 Sinònims i antònims](jocs/16-sinonims.md)       | Lletres | `paraules.json`                         |
 | 17   | [🐭 Petit o gros?](jocs/17-petit-gros.md)           | Lletres | `paraules.json`                         |
-| 18   | [🧩 Paraules compostes](jocs/18-compostes.md)       | Lletres | `paraules.json` + `imatges/`            |
+| 18   | [🔗 Paraules compostes](jocs/18-compostes.md)       | Lletres | `paraules.json` + `imatges/`            |
 | 19   | [🕵️‍♀️ Busca l'intrús](jocs/19-intrus.md)              | Lletres | `paraules.json` (+ dades d'altres jocs) |
 | 20   | [🗂️ Paraules en família](jocs/20-families.md)       | Lletres | `paraules.json`                         |
 | 21   | [📏 La recta numèrica](jocs/21-recta-numerica.md)   | Xifres  | No                                      |
-| 22   | [🧱 Frases desordenades](jocs/22-frases.md)         | Lletres | `frases.json`                           |
+| 22   | [💬 Frases desordenades](jocs/22-frases.md)         | Lletres | `frases.json`                           |
 | 23   | [🎵 Rima que rima](jocs/23-rima.md)                 | Lletres | `rimes.json`                            |
 | 24   | [🧠 Parelles de càlcul](jocs/24-parelles.md)        | Xifres  | (sense JSON: es generen)                |
 | 25   | [🧱 Block Numbers](jocs/25-block-numbers.md)         | Xifres  | (sense JSON: es generen)                |

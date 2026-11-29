@@ -23,3 +23,9 @@ Quan una operació és plena, es comprova: verda i bloquejada si està bé; rosa
 ## Contingut
 
 No té fitxer de contingut: el joc genera l'encreuat i comprova que es pugui resoldre pas a pas i que tingui una sola solució.
+
+## Fitxa per imprimir (v0.56.3)
+
+Botó «🖨️ Imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`). `encreuatPaper()`: 4 encreuats (creu o quadre) o 2 (els grans), amb les fitxes de números a sota; 2 columnes si l'encreuat té 5 columnes o menys. Amb passos per a «📘 Com es juga». Full de solucions a part.
+
+Canvis v0.56.4: fitxa amb `creix: false` i caselles fins a 26 mm.

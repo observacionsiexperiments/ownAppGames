@@ -183,6 +183,16 @@
       main.joc.ple .inici > .grup { flex: none; max-height: none; }
       #op-nivell button { min-height: clamp(90px, 20vh, 200px); font-size: clamp(1.2rem, 3.4vh, 1.9rem); }
     }
+
+    /* Fitxa per imprimir (v0.56.3) */
+    .fen { display: flex; flex-direction: column; gap: 2mm; }
+    .fen ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 1.5mm; }
+    .fen li { font-size: 12pt; font-weight: 600; display: flex; gap: 2mm; align-items: baseline; }
+    .fen li::before { content: "🔎"; font-size: 10pt; }
+    .fen-tira { display: grid; grid-template-columns: repeat(10, 1fr); gap: .6mm; }
+    .fen-tira span { display: grid; place-items: center; height: 6mm; border: .3mm solid #C9C0D9; border-radius: 1mm; font-size: 9pt; font-weight: 700; color: #6B6385; background: #FFFFFF; }
+    .fen-resp { display: flex; align-items: center; justify-content: flex-end; gap: 2mm; font-size: 11.5pt; font-weight: 800; }
+    .fen-resp .fu-casella { width: 18mm; height: 12mm; display: grid; place-items: center; font-size: 18pt; }
   </style>
 </head>
 <body>
@@ -237,6 +247,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const MIN = 1;
     let MAX = 100;
@@ -403,6 +414,56 @@
       missatge(Preferencies.errors() ? `Intent ${intents}` : 'Encara no…', 'Mira la pista i torna-ho a provar.');
       sacsejar();
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // En paper no hi ha qui digui «més gran» o «més petit»: són endevinalles de números. Unes quantes pistes que,
+    // juntes, només deixen un número possible; s'escriu a la casella. De l'1 al 20, amb la tira de números per
+    // anar-los ratllant. 6 endevinalles.
+    const art = x => x === 1 || x === 11 ? `l'${x}` : `el ${x}`;
+    function endevinalla() {
+      const tots = Array.from({ length: MAX }, (_, i) => i + 1);
+      const rodo = v => MAX > 20 ? Math.round(v / 5) * 5 : v;
+      for (let intent = 0; intent < 500; intent++) {
+        const n = 1 + Math.floor(Math.random() * MAX);
+        const tipus = [
+          () => { const a = rodo(n - 1 - Math.floor(Math.random() * MAX / 4)); return a >= 1 && a < n ? { t: `És més gran que ${a}.`, f: x => x > a } : null; },
+          () => { const b = rodo(n + 1 + Math.floor(Math.random() * MAX / 4)); return b <= MAX && b > n ? { t: `És més petit que ${b}.`, f: x => x < b } : null; },
+          () => ({ t: `És un número ${n % 2 ? 'senar' : 'parell'}.`, f: x => x % 2 === n % 2 }),
+          () => n >= 10 && MAX > 20 ? { t: `Té ${Math.floor(n / 10)} desen${Math.floor(n / 10) === 1 ? 'a' : 'es'}.`, f: x => Math.floor(x / 10) === Math.floor(n / 10) } : null,
+          () => n >= 10 ? { t: `Acaba en ${n % 10}.`, f: x => x >= 10 && x % 10 === n % 10 } : null,
+          () => n >= 10 && MAX > 20 ? { t: `Les seves xifres sumen ${Math.floor(n / 10) + n % 10}.`, f: x => x >= 10 && Math.floor(x / 10) + x % 10 === Math.floor(n / 10) + n % 10 } : null,
+          () => MAX > 20 || n >= 10 ? { t: n >= 10 ? 'Té dues xifres.' : 'Té una sola xifra.', f: x => (x >= 10) === (n >= 10) && x < 100 } : null,
+          () => n % 5 === 0 ? { t: 'Comptant de 5 en 5, hi arribes.', f: x => x % 5 === 0 } : null,
+          () => { const a = Math.max(1, n - 1 - Math.floor(Math.random() * 3)), b = Math.min(MAX, a + 4); return n > a && n < b ? { t: `Està entre ${art(a)} i ${art(b)}.`, f: x => x > a && x < b } : null; },
+        ];
+        let cand = tots, pistes = [], usats = new Set();
+        for (let k = 0; k < 30 && cand.length > 1 && pistes.length < 5; k++) {
+          const i = Math.floor(Math.random() * tipus.length);
+          if (usats.has(i)) continue;
+          const c = tipus[i](); if (!c) continue;
+          const nou = cand.filter(c.f);
+          if (nou.length === cand.length) continue;
+          usats.add(i); pistes.push(c.t); cand = nou;
+        }
+        if (cand.length === 1 && pistes.length >= 2 && pistes.length <= 4) return { n, pistes };
+      }
+      return { n: 1, pistes: ['És més petit que 2.', 'No és zero.'] };
+    }
+    function endevinallaPaper(e, sol) {
+      const tira = MAX === 20 ? '<div class="fen-tira">' + Array.from({ length: 20 }, (_, i) => `<span>${i + 1}</span>`).join('') + '</div>' : '';
+      return `<div class="fen"><ul>${e.pistes.map(p => `<li>${p}</li>`).join('')}</ul>${tira}<div class="fen-resp">És el <span class="fu-casella">${sol ? e.n : ''}</span></div></div>`;
+    }
+    Imprimir.preparar({
+      joc: 'endevina-numero', titol: 'Endevina el número', icona: '🔢',
+      enunciat: () => `He pensat un número entre l'1 i el ${MAX}. Llegeix les pistes i escriu quin és.`,
+      passos: () => ['Llegeix la primera pista: quins números poden ser?', 'Llegeix la següent: quins queden?' + (MAX === 20 ? ' Pots ratllar a la tira els que ja no poden ser.' : ''), 'Quan només en quedi un, escriu-lo a la casella.', 'Comprova que compleix totes les pistes.'],
+      opcions: () => `1 – ${MAX} · ${{ 20: 'Fàcil', 50: 'Mitjà', 100: 'Difícil' }[MAX]}`,
+      generar: () => {
+        const es = []; const vistos = new Set();
+        while (es.length < 6) { const e = endevinalla(); if (vistos.has(e.n) && vistos.size < MAX) continue; vistos.add(e.n); es.push(e); }
+        return { exercicis: es.map(e => endevinallaPaper(e, false)), solucions: es.map(e => endevinallaPaper(e, true)), columnes: 2 };
+      }
+    });
 
     // Opcions: fins a quin número (es recorda)
     try { const v = Number(localStorage.getItem(CLAU_NIVELL)); if ([20, 50, 100].includes(v)) MAX = v; } catch {}

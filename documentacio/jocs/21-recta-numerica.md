@@ -42,3 +42,9 @@ Rècord a `appjocs.recta-numerica.record.mida.<fins>.<salts>.<triar|escriure>`.
 ## Contingut
 
 No té fitxer de contingut: les rectes es fan a l'atzar.
+
+## Fitxa per imprimir (v0.56.0)
+
+Botó «🖨️ Fitxa per imprimir» a la pantalla d'opcions (`js/imprimir.js`, vegeu `documentacio/general.md`): 10 rectes amb el nivell triat o «A mida» (`rectaPaper()`, SVG propi de 540 d'ample). Si es tria: 3 opcions per encerclar; si s'escriu: només la casella de la fletxa. Full de solucions a part.
+
+Canvis v0.56.3: es manté en 2 columnes (en una sola quedava massa petita) amb el requadre de l'SVG més gran; passos de «Com es juga».

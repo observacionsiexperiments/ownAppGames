@@ -138,6 +138,13 @@
     .cap-joc .btn { flex: none; margin-left: auto; white-space: nowrap; }
     @media (max-height: 500px) { .cap-joc h2 { font-size: .8rem; padding: 2px 8px; } }
     @media (orientation: portrait) and (max-width: 600px) { .cap-joc h2 { display: none; } }
+
+    /* Fitxa per imprimir (v0.56.0): piràmides de maons; els buits són caselles per omplir */
+    .fp-pir { --n: 4; --m: min(36mm, calc((100cqi - (var(--n) - 1) * 1.5mm) / var(--n)));
+      display: flex; flex-direction: column; align-items: center; gap: 1.5mm; padding: 2mm 0; }
+    .fp-fila { display: flex; gap: 1.5mm; }
+    .fp-mao { width: var(--m); min-width: 0; height: calc(var(--m) * .72); padding: 0; font-size: calc(var(--m) * .36); border-radius: 1.6mm; }
+    .fp-mao.donat { border: .5mm solid #EADFD2; background: #FFFBF3; }
   </style>
 </head>
 <body>
@@ -213,6 +220,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const RANGS = { facil: [1, 9], mitja: [5, 20], dificil: [10, 50] };
@@ -259,6 +267,47 @@
       dibuixar();
       window.scrollTo({ top: 0 });
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.0) ----------------
+    // Fa servir el mateix generador que el joc (mateixos pisos, dificultat i mode). Es crida des de la pantalla
+    // d'opcions, quan no hi ha cap partida en marxa, així que pot fer servir les variables del joc.
+    function piramidePaper(sol) {
+      return (p) => {
+        let h = `<div class="fp-pir" style="--n:${p.N}">`;
+        for (let f = p.N - 1; f >= 0; f--) {
+          h += '<div class="fp-fila">';
+          for (let c = 0; c <= p.N - 1 - f; c++) {
+            const v = p.valors[f][c], donat = p.coneguts[f][c];
+            h += `<span class="fu-casella fp-mao${donat ? ' donat' : ''}">${donat || sol ? v : ''}</span>`;
+          }
+          h += '</div>';
+        }
+        return h + '</div>';
+      };
+    }
+    Imprimir.preparar({
+      joc: 'piramide', titol: 'La piràmide de números', icona: '🔺',
+      enunciat: 'Cada maó és la suma dels dos que té a sota. Omple els maons buits.',
+      passos: () => config.mode === 'suma'
+        ? ['Mira els dos maons que hi ha a sota d\'un maó buit.', 'Suma\'ls i escriu el resultat al maó de dalt.', 'Ves pujant fins a dalt de tot.']
+        : ['Busca un maó buit que tingui a sota els dos números: suma\'ls.', 'Si saps el de dalt i un de sota, resta: el de dalt menys el del costat.', 'Continua fins que no quedi cap maó buit.'],
+      consell: 'Si s\'encalla, pregunteu: «Quins dos maons té a sota? Quant fan junts?»',
+      opcions: () => `${config.nivells} pisos · ${NOMS_DIF[config.dificultat]} · ${NOMS_MODE[config.mode]}`,
+      generar: () => {
+        const quantes = config.nivells <= 3 ? 6 : 4;
+        const pirs = [];
+        for (let i = 0; i < quantes; i++) {
+          N = config.nivells;
+          const [a, b] = RANGS[config.dificultat];
+          valors = [Array.from({ length: N }, () => aleatori(a, b))];
+          for (let f = 1; f < N; f++) valors.push(valors[f - 1].slice(1).map((_, c) => valors[f - 1][c] + valors[f - 1][c + 1]));
+          if (config.mode === 'suma') { coneguts = valors.map(fila => fila.map(() => false)); coneguts[0] = coneguts[0].map(() => true); }
+          else amagarPerDeduir();
+          pirs.push({ N, valors, coneguts });
+        }
+        return { exercicis: pirs.map(piramidePaper(false)), solucions: pirs.map(piramidePaper(true)), columnes: 2, creix: false };
+      }
+    });
 
     // ---------------- Mode "Troba els que falten": trencaclosques resoluble ----------------
     // Intenta amagar maons un a un; només els amaga si la piràmide encara es pot deduir pas a pas.

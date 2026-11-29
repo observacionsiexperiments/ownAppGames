@@ -144,3 +144,66 @@ Un fitxer nou a l'arrel del projecte (fora de `jocs/`) també s'ha d'afegir a la
 ## Publicar
 
 Cada `push` a la branca `main` publica l'app a https://observacionsiexperiments.github.io/ownAppGames/ (GitHub Actions). Els commits es fan amb el correu noreply de GitHub.
+
+## Fitxes per imprimir (v0.56.0)
+
+Alguns jocs es poden fer en paper. Disseny aprovat: https://claude.ai/artifact/VV44FQgivEsxdqTkwnPrzD
+
+- **Quins jocs (16):** 2 L'arbre (mode Completa), 3 La piràmide, 4 El quadre numèric, 9 Anagrames, 10 Quin número falta?, 11 Encreuat, 12 Paraula amagada, 13 Dibuix secret, 14 Pensa i resol, 15 Pica paraules, 16 Sinònims i antònims, 17 Petit o gros?, 18 Paraules compostes, 21 La recta numèrica, 22 Frases desordenades i 25 Block Numbers. Els altres 9 no (depenen de la pantalla: temps, veu, resposta al moment, arrossegar, o en paper queden massa simples).
+- **Fet (tanda 1, v0.56.0):** la base comuna + La piràmide, Quin número falta?, La recta numèrica i Block Numbers. Pendent: tanda 2 (Arbre, Quadre, Encreuat, Dibuix secret, Pensa i resol) i tanda 3 (Anagrames, Paraula amagada, Frases, Pica paraules, Sinònims, Petit o gros, Compostes).
+- **Decisions:** una partida per fitxa (la piràmide: 4 piràmides, 6 si són de 3 pisos); autoavaluació = una cara amb ulls i sense boca perquè l'infant hi dibuixi la boca; solucions en un full a part; el botó només a tauleta i ordinador; emojis permesos; colors de l'app (sempre en mode clar); sense temps, veu ni pistes.
+- **Canvis v0.56.1 (petició 28/11/2026):** el botó és a la barra de dalt (`#btn-imprimir`, «🖨️ Imprimir», abans del ❓) i només es veu amb la pantalla d'opcions (un observador de `hidden`; només canvia l'atribut si cal, si no l'observador es crida a si mateix sense parar). Abans d'obrir la vista, una multiplicació per a persones adultes (11–19 × 3–9, finestra `.fv-adult`; si l'encerta no es torna a preguntar fins que es recarrega la pàgina). A la vista, «📄 Full de solucions» (`.fv-sol`, `aria-pressed`; `.sense-solucions` amaga el full de solucions a la pantalla i a la impressió; `appjocs.fitxa.solucions` = `si`/`no`). Enunciat en flex (la llegenda de Block Numbers queda alineada).
+- **Com funciona (`js/imprimir.js`):** el joc carrega l'script i crida `Imprimir.preparar({ joc, titol, icona, enunciat, opcions, generar })`. `enunciat` pot ser text o funció; `opcions()` torna el text de les opcions triades per a la capçalera; `generar()` torna `{ exercicis: [html], solucions: [html], columnes }` fent servir **el mateix generador que el joc** amb la `config` de la pantalla d'opcions. Surt el botó `#btn-imprimir` («🖨️ Fitxa per imprimir») després de `#btn-comencar`. La vista prèvia (`.fitxa-vista`) té «🖨️ Imprimeix», «🔄 Una altra» i «✕ Tanca» (també Esc).
+- **El full (`css/styles.css`, «Fitxes per imprimir»):** `.full` A4 (210 × 297 mm) amb els tokens clars forçats; capçalera `.fu-cap` (títol, opcions, Nom i Data), `.fu-enunciat` (blau suau), `.fu-exercicis` (graella; les files es reparteixen l'alçada; `.fu-cos` és un *container* per mesurar amb `cqi`), `.fu-peu` (cara + observacions). Peces comunes: `.fu-casella` (per escriure: blanca, vora blava discontínua; a les solucions verda), `.fu-carta`, `.fu-fila`, `.fu-tria` + `.fu-op` (opcions per encerclar, préssec; la bona encerclada en verd a les solucions). Si no hi cap, `encabir()` redueix la graella amb `zoom` (fins al 55 %). A la impressió: `@page { size: A4; margin: 0 }`, només els fulls (`html.amb-fitxa`), un per pàgina.
+- **Cada joc** posa al seu `<style>` les classes pròpies de la fitxa amb prefix (`.fp-` piràmide, `.fb-` Block Numbers) i colors escrits (el full és sempre clar).
+
+## Tornar enrere (v0.56.2)
+
+- **Botó de dalt a l'esquerra (`js/pantalla.js`, `dinsDelJoc()`):** si el joc té pantalla d'opcions (`main .inici`) i botó `#btn-nova`/`#btn-nou`, durant la partida diu «← Opcions» i fa el mateix que «↺ Nova partida» (torna a les opcions); a les opcions diu «← Inici» i va a la pantalla d'inici. Si hi ha una partida començada, la confirmació «Vols deixar aquesta partida?» porta a les opcions, no a l'inici. El text canvia amb un observador de `hidden` (només si cal).
+- **Final de partida (`js/celebracio.js`):** «🔁 Tornar a jugar» (mateixes opcions), «⚙️ Opcions del joc» (prem `#btn-nova`/`#btn-nou`; només si el joc té opcions) i «🏠 Anar a l'inici» (abans «🏠 Menú principal»). En pantalles baixes (`max-height: 500px`) el trofeu és més petit i els tres botons van en una fila.
+
+## Fitxes per imprimir: tots els jocs (v0.56.3)
+
+Petició 28/11/2026: «…i tota la resta, també fem versió imprimible». Ara **els 25 jocs** tenen fitxa (el «quins jocs (16)» de v0.56.0 queda superat). Els que depenen de la pantalla es fan d'una altra manera en paper: Endevina el número = endevinalles de números amb pistes; Parelles de càlcul = uneix cada operació amb el resultat.
+
+- **Barra de la vista prèvia:**
+  - **Fitxes** (`.fv-copies`, `appjocs.fitxa.copies`): 1, 3, 5, 10 o 20 fitxes de cop, totes diferents (una col·lecció per a diversos dies). Ordre dels fulls: «Com es juga» (un sol cop), les N fitxes i, al final, els N fulls de solucions en el mateix ordre. Cada full porta el número (`.fu-n`, «2/5»). A la impressió, el darrer full de fitxa (`.darrera`) no fa salt si no hi ha solucions.
+  - **Exercicis per full** (`.fv-perfull`, `appjocs.fitxa.quants`): la partida sencera, 6, 4, 2 o 1 (només els valors més petits que la partida). Com menys n'hi ha, més grans (accessibilitat visual); amb 1 o 2, una sola columna.
+  - **📘 Com es juga** (`.fv-exp`, `appjocs.fitxa.explicacio`, per defecte no): un full al principi amb `passos` i un exemple (el mateix exercici sense fer ⬇ fet, sempre un a sobre de l'altre) i `consell` opcional.
+  - **📄 Full de solucions**, **🖨️ Imprimeix**, **🔄 Una altra**, **✕ Tanca** (també Esc). El text d'ajuda diu quants fulls sortiran.
+- **`Imprimir.preparar()` (camps nous):** `passos` (array o funció), `consell`, `notaSolucions`. L'enunciat es calcula just després de cada `generar()` (pot dependre dels exercicis: Paraula amagada). L'exemple de «Com es juga» es genera abans de les fitxes.
+- **Cada exercici dins el seu requadre** (`.fu-ex`, vora i fons suaus, insígnia `.fu-num`): separa bé els exercicis quan hi ha dues columnes.
+- **Mida (`encabir()`):** cerca binària de la mida més gran (de 0,05 en 0,05) entre el 55 % i el 250 % amb què la graella hi cap; l'exemple de «Com es juga» creix fins al 160 %. Cada fitxa i les seves solucions, a la mateixa mida (la més petita). Es mesura quan les lletres són a punt (`document.fonts`); als 700 ms es torna a mirar i només es refà si algun full no hi cap (dibuixos que acaben de carregar). Abans es feia pas a pas i tres vegades: 20 fitxes d'Encreuat passen de 6,5 s a menys d'1 s.
+- **`Imprimir.uneix(esq, dre, bona, sol, { maj })`** (comú als jocs d'unir: Sinònims, Petit o gros, Compostes, Parelles): graella de 3 columnes (40 mm al mig amb els punts), totes les files de la mateixa alçada (`grid-auto-rows: 1fr`), cada peça amb `grid-area`. Al full de solucions, **les mateixes posicions** que a la fitxa i les línies (creuades) en un SVG que ocupa la columna del mig (sense `position: absolute`, que a la impressió amb zoom es descol·locava).
+- **Columnes:** una sola columna quan els exercicis són files llargues (Llegeix i tria, Veritat o mentida, Gran o petit, Quin número falta?, Pensa i resol, Pica paraules, Intrús de paraules, Famílies, Frases, Parelles); dues quan són peces compactes (Quadre, Recta, Block Numbers, Anagrames, Rima, Endevina, Intrús amb dibuixos, Compostes visual).
+- **Decidit (28/11/2026):** a les dades hi ha ⚽ pilota, futbol, 🏀 bàsquet i 📺 televisor/televisió (Paraula amagada, Intrús, Famílies, Anagrames). De moment es queden com estan.
+
+## Canvis de les fitxes (v0.56.4)
+
+Petició 28/11/2026: «les caixes… haurien de ser igual d'amples» i «un camp d'entrada lliure, igual vull 3».
+
+- **Camp «Altre»** (`.fv-altre`, `campAltre()`) a «Fitxes» (1–30, `MAX_COPIES`) i a «Exercicis per full» (de 1 a la partida). Camp de text numèric (sense fletxetes); s'aplica amb Enter o en sortir del camp; si el nombre no és vàlid, torna al d'abans. Es marca en blau quan el valor triat no és cap dels botons.
+- **Uneix amb línies (`Imprimir.uneix`):** cada columna fa l'amplada de la peça més llarga (`max-content`) i totes les peces d'un costat són igual d'amples; les operacions no es parteixen en dues línies (`white-space: nowrap`).
+- **Block Numbers:** totes les caselles fan 18 × 13 mm (`.fb-cas`) i el requadre per dibuixar ocupa tota l'amplada de l'exercici.
+- **Quin número falta?:** l'operació no es parteix (`.fq-files .fu-fila { flex-wrap: nowrap }`).
+- **Mida (`encabir()`) amb pocs exercicis per full:** també compta com a «no hi cap» si una peça surt del seu requadre, si dues peces es trepitgen o si un text és més ample que la seva columna (`desquadrat()`). Abans, amb 2 per full, el «Sí» de Veritat o mentida trepitjava la frase i les opcions de Petit o gros sortien de la caixa.
+- **`creix: false`** (resultat de `generar()`): Piràmide, Quadre i Encreuat mesuren les peces amb l'amplada de la columna (`cqi`); si la fitxa s'amplia, només creixen els marges i el número i les peces es fan més petites. Aquests jocs només s'encongeixen si no hi caben. El topall de les peces puja (Piràmide 36 mm, Quadre 34 mm, Encreuat 26 mm), i amb 1 o 2 per full surten molt més grans; amb la partida sencera queden igual.
+
+## Canvis de les fitxes (v0.56.5)
+
+Petició 28/11/2026: «estàs solapant elements, no inventis disposicions… les caixes dins d'una fitxa haurien de tenir una distribució correcta i no tenir-ne de diferents mides» i «exercicis per full… vull fer 5 per full i no perdre els darrers 5».
+
+- **Exercicis per full = repartir, no retallar.** La partida es reparteix en fulls de N exercicis i el darrer porta els que queden (10 a 3 per full → 3 + 3 + 3 + 1; 10 a 5 → 5 + 5). La numeració continua d'un full a l'altre (el 2n full comença pel 4). Etiqueta a la capçalera: «full 2/4» (i «1/3 · full 2/4» si es fan diverses fitxes). El darrer full té les mateixes files que els altres (`grid-template-rows`), de manera que les caixes no s'estiren. Tots els fulls d'una fitxa i les seves solucions tenen la mateixa mida. Botons: Tots, 6, 5, 4, 3, 2, 1 i «Altre».
+- **Solucions amb el peu invisible** (`.fu-peu-buit`): així les caixes fan la mateixa mida que a la fitxa.
+- **Disposicions de columnes fixes** (la mateixa estructura a totes les files; res no salta de línia ni es pot trepitjar):
+  - `.fu-tria.igual` (comú): les opcions en columnes iguals (`--n`), totes de la mateixa amplada; `.vertical` = una sota l'altra.
+  - Veritat o mentida: dibuix · frase · resposta (Sí/No 34 mm; Veritat/Mentida 52 mm).
+  - Sinònims (Fàcil): rètol a sobre de la paraula (40 mm) · 4 opcions iguals.
+  - Petit o gros: 🐭 · opcions · PARAULA (o PARAULA · opcions · 🐘), amb les opcions una al costat de l'altra; amb «els dos», 🐭 · opcions · PARAULA · opcions · 🐘 i les opcions una sota l'altra.
+  - `Imprimir.uneix`: totes les peces de la mateixa amplada a tots els taulers (`minmax(0,1fr) 34mm minmax(0,1fr)`, fins a 150 mm).
+- **`desquadrat()`:** el contingut ha de quedar dins de l'espai de l'exercici (`.fu-cos`). Abans, una peça que en sortia per l'esquerra trepitjava el número i no es detectava. No es comproven els elements en línia, que poden sobresortir unes dècimes sense trepitjar res.
+- **Prova** (`/tmp/solap.py`): busca peces fora de lloc, textos més amples que la seva columna i peces que es trepitgen, a la pantalla i en mode impressió, als 25 jocs, amb la partida sencera i amb 3 per full. També amb la lletra eixamplada expressament (`/tmp/solapW.py`), per si la lletra de l'ordinador és més ampla.
+
+## Icones sense repetir (v0.56.6)
+
+Petició 29/11/2026: «tenim icones iguals per alguns jocs». Cada joc té una icona diferent, i 🧩 queda només per al logo de «Juguem?». Canvis: 4 El quadre numèric 🧩 → 💯 · 18 Paraules compostes 🧩 → 🔗 · 22 Frases desordenades 🧱 → 💬 (🧱 queda per a Block Numbers) · 7 Gran o petit? 🔎 → ⚖️ (es confonia amb la 🔍 de Paraula amagada). S'han canviat a `jocs.json`, al títol del joc, al botó «Comença!», a la celebració final, a la fitxa per imprimir, al manual i a la documentació. **En afegir un joc, comprovar que la icona no la fa servir cap altre joc.**

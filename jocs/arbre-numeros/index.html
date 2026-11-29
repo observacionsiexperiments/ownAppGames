@@ -269,6 +269,7 @@
   <script src="../../js/pantalla.js"></script>
   <script src="../../js/preferencies.js"></script>
   <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
   <script>
     const MIN_N = 2, MAX_N = 20;
     const $ = id => document.getElementById(id);
@@ -372,6 +373,49 @@
         c.buit = true; posats++;
       }
     }
+
+    // ---------------- Fitxa per imprimir (v0.56.3) ----------------
+    // Dos arbres per completar (com el mode «Completa l'arbre», sigui quin sigui el mode triat) amb el número triat.
+    function arbrePaper(arr, sol) {
+      const llista = [], fullesP = [];
+      (function rec(n, d) { n.d = d; llista.push(n); if (n.fills) n.fills.forEach(f => rec(f, d + 1)); else fullesP.push(n); })(arr, 0);
+      const P = Math.max(...llista.map(n => n.d)), S = 44, R = 17, FILA = 54;
+      const W = fullesP.length * S, H = P * FILA + 2 * R + 6;
+      const pos = new Map(); let i = 0;
+      (function col(n) {
+        if (!n.fills) { pos.set(n, { x: (i++ + .5) * S, y: R + 3 + n.d * FILA }); return; }
+        n.fills.forEach(col);
+        pos.set(n, { x: (pos.get(n.fills[0]).x + pos.get(n.fills[1]).x) / 2, y: R + 3 + n.d * FILA });
+      })(arr);
+      let h = `<svg viewBox="0 0 ${W} ${H}" style="display:block;margin:0 auto;width:min(100%, ${(W * .3).toFixed(0)}mm);max-height:${(H * .3).toFixed(0)}mm" aria-hidden="true">`;
+      for (const n of llista) if (n.fills) for (const f of n.fills) {
+        const a = pos.get(n), b = pos.get(f);
+        h += `<line x1="${a.x}" y1="${a.y + R}" x2="${b.x}" y2="${b.y - R}" stroke="#B9B2C9" stroke-width="2.5"/>`;
+      }
+      for (const n of llista) {
+        const { x, y } = pos.get(n), buit = n.buit && !sol;
+        const fill = n.buit ? (sol ? '#CAFFBF' : '#FFFFFF') : (n.fills ? '#FFFBF3' : '#FFFFFF');
+        const vora = n.buit ? (sol ? '#8ED98A' : '#45D6E6') : '#3B3355';
+        h += `<circle cx="${x}" cy="${y}" r="${R}" fill="${fill}" stroke="${vora}" stroke-width="${n.buit ? 2.5 : 2}"${buit ? ' stroke-dasharray="6 4"' : ''}/>`;
+        if (!buit) h += `<text x="${x}" y="${y + 7}" text-anchor="middle" font-size="${n.v >= 10 ? 18 : 20}" font-weight="800" fill="#3B3355">${n.v}</text>`;
+      }
+      return h + '</svg>';
+    }
+    Imprimir.preparar({
+      joc: 'arbre-numeros', titol: "L'arbre dels números", icona: '🌳',
+      enunciat: 'Cada número és la suma dels dos que té a sota. Escriu els números que falten als cercles buits.',
+      passos: ['Cada número es parteix en dos números que, sumats, el fan.', 'Si saps els dos de sota, suma\'ls per trobar el de dalt.', 'Si saps el de dalt i un de sota, resta per trobar l\'altre.'],
+      opcions: () => numTriat === 'sorpresa' ? 'Número sorpresa · Completa l\'arbre' : `Arbre del ${numTriat} · Completa l'arbre`,
+      generar: () => {
+        const desat = arrel, arbres = [];
+        for (let k = 0; k < 2; k++) {
+          arrel = nouNode(numTriat === 'sorpresa' ? 5 + Math.floor(Math.random() * 12) : numTriat);
+          generarArbre(arrel); amagarNumeros(); arbres.push(arrel);
+        }
+        arrel = desat;
+        return { exercicis: arbres.map(a => arbrePaper(a, false)), solucions: arbres.map(a => arbrePaper(a, true)), columnes: 1 };
+      }
+    });
 
     // ---------------- Dibuix de l'arbre (SVG) ----------------
     // Un número pendent (més gran que 1) mostra dos cercles buits a sota per escriure-hi la suma
