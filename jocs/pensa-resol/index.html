@@ -426,7 +426,7 @@
       try { const r = Function(`return (${net})`)(); return Number.isFinite(r) ? Math.round(r * 100) / 100 : null; } catch { return null; }
     }
     function diners(c) {
-      if (c < 100) return `${c} cèntims`;
+      if (c < 100) return `${c} ${c === 1 ? 'cèntim' : 'cèntims'}`;
       if (c % 100 === 0) return `${c / 100} €`;
       return `${Math.floor(c / 100)},${String(c % 100).padStart(2, '0')} €`;
     }

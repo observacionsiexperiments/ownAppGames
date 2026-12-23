@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFBF3">
+  <title>La flor de lletres · Juguem?</title>
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icons/icon-192.png">
+  <script>try{var t=JSON.parse(localStorage.getItem("appjocs.preferencies")||"{}").aparenca;if(t==="fosc"||t==="clar")document.documentElement.dataset.tema=t}catch(e){}</script>
+  <link rel="stylesheet" href="../../css/styles.css">
+  <style>
+    /* Colors per rol (css/styles.css): verd = encert · rosa = error · groc = pista i lletra del centre · blau = informació · préssec = pètals */
+    [hidden] { display: none !important; }
+    h2.titol { font-size: 1.15rem; margin: 16px 0 8px; }
+
+    /* ---------- Inici ---------- */
+    .inici { max-width: 800px; margin: 0 auto; }
+    .opcions { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+    .opcions button { font: inherit; cursor: pointer; color: var(--text); touch-action: manipulation; min-height: 56px; font-weight: 700; font-size: 1.1rem; padding: 6px;
+      background: var(--superficie); border: 2px solid var(--vora); border-radius: 14px; box-shadow: var(--ombra); }
+    .opcions button small { display: block; font-weight: 500; font-size: .85rem; color: var(--text-suau); margin-top: 2px; }
+    .opcions button[aria-pressed="true"] { background: var(--c-info); border-color: var(--c-info-vora); color: var(--tinta); }
+    .opcions button[aria-pressed="true"] small { color: var(--tinta); }
+    @media (hover: hover) { .opcions button:hover { border-color: var(--c-info-vora); } }
+    #op-nivell { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* Temes (només al Fàcil): 7 botons, 4 + 3 a l'ordinador i la tauleta; al mòbil vertical, 2 per fila */
+    #op-temes { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px; }
+    #op-temes button { font-size: 1rem; min-height: 46px; line-height: 1.15; }
+    h2.titol .nota { font-weight: 500; font-size: .75em; color: var(--text-suau); }
+    .mot .tema { font-size: .85em; margin-left: 3px; }
+    #op-temes .curt { display: none; }
+    /* Ordinador i tauleta apaïsada: Nivell i Lletra a la mateixa fila; a sota, el tema (Fàcil) i què vols fer */
+    @media (min-width: 900px) and (min-height: 501px) and (orientation: landscape) {
+      main.joc.ple > #pantalla-inici:not([hidden]) { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 28px; align-content: start; }
+      #pantalla-inici > * { grid-column: 1 / -1; }
+      #pantalla-inici > #grup-nivell { grid-column: 1; grid-row: 1; }
+      #pantalla-inici > #grup-lletra { grid-column: 2; grid-row: 1; }
+      #pantalla-inici > #grup-objectiu { grid-column: 1; grid-row: 3; }
+      #pantalla-inici > #grup-flors { grid-column: 2; grid-row: 3; }
+      #pantalla-inici > .explica, #pantalla-inici > .comencar { grid-row: 4; }
+      #pantalla-inici > .grup { max-height: none; }
+      #op-temes { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; }
+      #op-temes button { font-size: .95rem; }
+    }
+    #pantalla-inici:has(#grup-temes:not([hidden])) .explica { display: none; }
+    #op-objectiu { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    #op-flors { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    @media (orientation: portrait) and (max-width: 600px) {
+      #op-temes { gap: 6px; }
+      #op-temes button { font-size: .82rem; min-height: 34px; padding: 3px 4px; }
+      #op-temes .llarg { display: none; }
+      #op-temes .curt { display: inline; }
+      #pantalla-inici:has(#grup-temes:not([hidden])) .explica { display: none; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      /* Els temes, a tota l'amplada i en una fila; els grups de sota no s'estiren */
+      main .inici #grup-temes { grid-column: 1 / -1; order: 1; }
+      main .inici #grup-temes ~ .grup { order: 2; }
+      main .inici > .comencar { order: 3; }
+      #op-temes { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; gap: 6px; }
+      #op-temes button { font-size: .8rem; min-height: 36px; padding: 2px 4px; }
+      #op-temes .llarg { display: none; }
+      #op-temes .curt { display: inline; }
+      #pantalla-inici:has(#grup-temes:not([hidden])) .explica { display: none; }
+    }
+    .comencar { text-align: center; margin: 24px 0 8px; }
+    .comencar .btn { font-size: 1.3rem; padding: 14px 40px; }
+    .inici .explica { text-align: center; color: var(--text-suau); }
+
+    /* ---------- Joc ---------- */
+    .cap-joc { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 12px; }
+    .dades { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .dada { background: var(--superficie); border: 1px solid var(--vora); border-radius: 999px; padding: 4px 12px; font-size: .95rem; white-space: nowrap; }
+    .dada b { font-variant-numeric: tabular-nums; }
+    .progres { display: inline-flex; gap: 4px; vertical-align: middle; margin-left: 4px; }
+    .progres i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--vora); background: var(--superficie); }
+    .progres i.be { background: var(--c-ok); border-color: var(--c-ok-vora); }
+    .progres i.ajuda { background: var(--c-pista); border-color: var(--c-pista-vora); }
+    .progres i.fet { background: var(--vora); }
+    .progres i.ara { background: var(--c-info); border-color: var(--c-info-vora); }
+
+    /* Durant la partida, la pàgina fa just l'alçada de la pantalla: si hi ha moltes paraules, la llista es desplaça per dins */
+    body:has(#pantalla-joc:not([hidden])) { height: 100vh; height: 100dvh; min-height: 0; }
+    body:has(#pantalla-joc:not([hidden])) > main.joc.ple { flex: 1 1 0; min-height: 0; }
+    #pantalla-joc:not([hidden]) { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+    #pantalla-joc .tauler { flex: 1 1 auto; min-height: 0; }
+    .tauler { background: var(--superficie); border: 2px solid var(--vora); border-radius: var(--radi); padding: 14px 18px;
+      display: flex; flex-direction: column; gap: 10px; --fl: clamp(230px, 34vw, 380px); }
+    .enunciat { margin: 0; text-align: center; font-weight: 700; font-size: clamp(1rem, 2vw, 1.25rem); }
+    /* La flor a l'esquerra i la llista a la dreta; la llista fa servir l'alçada que queda i, si cal, es desplaça per dins */
+    #zona { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 28px; align-items: stretch; flex: 1 1 auto; min-height: 0; }
+    .costat-flor { justify-content: center; }
+    .costat-flor { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .maj { text-transform: uppercase; }
+    .min { text-transform: lowercase; }
+
+    /* La flor: el centre i els pètals al voltant */
+    .flor { position: relative; width: var(--fl); height: var(--fl); flex: none; --n: 6;
+      --pt: calc(var(--fl) * .27); --r: calc(var(--fl) * .5 - var(--pt) * .66); }
+    .flor.p-poc { --pt: calc(var(--fl) * .28); }
+    .flor.p-molt { --pt: calc(var(--fl) * .22); }
+    .petal, .centre { position: absolute; left: 50%; top: 50%; font: 900 calc(var(--pt) * .5) "Avenir Next", "Avenir", "Helvetica Neue", Arial, system-ui, sans-serif;
+      color: var(--tinta); cursor: pointer; touch-action: manipulation; padding: 0; display: grid; place-items: center; }
+    .petal { width: var(--pt); height: calc(var(--pt) * 1.3); margin: calc(var(--pt) * -.65) 0 0 calc(var(--pt) * -.5);
+      border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%; background: var(--c-accio); border: 3px solid var(--c-accio-vora);
+      transform: rotate(var(--a)) translateY(calc(var(--r) * -1)); transition: transform .25s, background .15s; box-shadow: var(--ombra); }
+    .petal > span { transform: rotate(calc(var(--a) * -1)); display: block; line-height: 1; }
+    .centre { width: calc(var(--fl) * .32); height: calc(var(--fl) * .32); margin: calc(var(--fl) * -.16) 0 0 calc(var(--fl) * -.16); border-radius: 50%;
+      background: var(--c-pista); border: 4px solid var(--c-pista-vora); font-size: calc(var(--fl) * .16); box-shadow: var(--ombra); z-index: 1; }
+    .petal:active, .centre:active { filter: brightness(.94); }
+    .petal.toc, .centre.toc { animation: toc .18s; }
+    @keyframes toc { 50% { filter: brightness(1.12); } }
+    @media (hover: hover) { .petal:hover { border-color: var(--c-info-vora); } .centre:hover { border-color: var(--c-info-vora); } }
+    .flor.quieta .petal, .flor.quieta .centre { cursor: default; }
+
+    /* La paraula que s'escriu */
+    .escrit { min-height: 1.6em; min-width: min(100%, var(--fl)); padding: 2px 14px; border-radius: 14px; border: 2px dashed var(--c-info-vora);
+      background: color-mix(in srgb, var(--c-info) 25%, var(--superficie)); text-align: center;
+      font: 900 calc(var(--fl) * .12) "Avenir Next", "Avenir", "Helvetica Neue", Arial, system-ui, sans-serif; letter-spacing: .06em; line-height: 1.5; }
+    .escrit:empty::before { content: attr(data-buit); font-size: .45em; font-weight: 600; letter-spacing: 0; color: var(--text-suau); vertical-align: middle; }
+    .escrit .c { background: var(--c-pista); border-radius: 6px; color: var(--tinta); }
+    /* Els botons que no omplen la fila, sempre centrats */
+    .accions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; max-width: 100%; }
+    .accions .btn { padding: 8px 16px; }
+    .btn-esborra { background: var(--c-esborrar); border-color: var(--c-esborrar-vora); color: var(--tinta); }
+    .btn-comprova { background: var(--c-ok); border-color: var(--c-ok-vora); color: var(--tinta); }
+
+    /* Les paraules trobades */
+    .costat-llista { display: flex; flex-direction: column; gap: 8px; min-width: 0; align-self: stretch; padding: 10px 12px; border-radius: var(--radi);
+      border: 2px dashed var(--vora); background: color-mix(in srgb, var(--c-info) 10%, var(--superficie)); }
+    .costat-llista h3 { margin: 0; font-size: 1.05rem; }
+    .llista { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; overflow-y: auto; min-height: 0; flex: 1 1 auto; padding: 2px; }
+    .mot { font: 800 1.05rem "Avenir Next", "Avenir", "Helvetica Neue", Arial, system-ui, sans-serif; padding: 4px 10px; border-radius: 10px; letter-spacing: .03em;
+      border: 2px solid var(--vora); background: var(--superficie); white-space: nowrap; }
+    .mot.buit { border-style: dashed; color: var(--text-suau); letter-spacing: .18em; font-weight: 700; }
+    .mot.trobat { background: var(--c-ok); border-color: var(--c-ok-vora); color: var(--tinta); }
+    .mot.dita { background: var(--c-pista); border-color: var(--c-pista-vora); color: var(--tinta); }
+    .mot.falta { color: var(--text-suau); border-style: dotted; }
+    .mot.flor-mot::after { content: ' 🌼'; }
+    .mot.nou { animation: nou .5s; }
+    @keyframes nou { 40% { transform: scale(1.15); } }
+    .llista .buida { color: var(--text-suau); font-size: .95rem; margin: 0; }
+    /* Trobar-ne una / Trobar-ne 5: caixes grosses, una sota l'altra (al mòbil i a la tauleta vertical, en fila) */
+    .llista.grans { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 12px; }
+    .caixes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 100%; }
+    .caixes .mot { display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; overflow-wrap: anywhere;
+      font-size: clamp(1.15rem, 3vh, 1.9rem); padding: .45em .5em; border-radius: 14px; min-height: 2.4em; letter-spacing: .05em; }
+    .caixes .mot.buit { color: var(--text-suau); font-weight: 700; letter-spacing: .15em; grid-column: auto; align-self: stretch; text-align: center; }
+    .llista .mot.buit { grid-column: auto; }
+    /* Amb poques caixes, el panell fa la seva alçada i queda centrat al costat de la flor */
+    .costat-llista:has(.llista.grans) { align-self: center; }
+    .altres { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .altres-titol { font-size: .9rem; color: var(--text-suau); font-weight: 700; margin-right: 2px; }
+    .altres .mot { font-size: .9rem; padding: 2px 8px; }
+
+    .cap-botons { display: flex; gap: 8px; align-items: center; }
+    .btn-adult { background: var(--c-pista); border-color: var(--c-pista-vora); color: var(--tinta); }
+    .btn-adult b:empty { display: none; }
+    /* «📝» al costat de «Comença!» (al mòbil, només la icona i el número) */
+    #pantalla-inici .comencar { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: nowrap; }
+    .comencar .btn-adult { font-size: 1rem; padding: 6px 14px; white-space: nowrap; }
+    @media (orientation: portrait) and (max-width: 600px), (orientation: landscape) and (max-height: 500px) { .comencar .txt-adult { display: none; } }
+    .extres { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 6px; border-top: 2px dashed var(--vora); flex: none; max-height: 30%; overflow-y: auto; }
+    .mot.extra { background: color-mix(in srgb, var(--c-pista) 45%, var(--superficie)); border-color: var(--c-pista-vora); font-size: .9em; }
+    .finestra-adult { border: 2px solid var(--vora); border-radius: var(--radi); background: var(--superficie); color: var(--text); padding: 18px 20px; width: min(560px, 94vw); max-height: 90vh; box-shadow: var(--ombra); }
+    .finestra-adult::backdrop { background: rgb(0 0 0 / .35); }
+    .finestra-adult h2 { margin: 0 0 6px; font-size: 1.3rem; }
+    .finestra-adult h3 { margin: 12px 0 4px; font-size: 1rem; }
+    .fa-explica { margin: 0 0 12px; color: var(--text-suau); }
+    .fa-buit { font-weight: 700; }
+    .fa-llista { display: flex; flex-direction: column; gap: 10px; }
+    .fa-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 2px solid var(--vora); border-radius: 14px; }
+    .fa-mot { font: 900 clamp(1.4rem, 5vw, 2rem) "Avenir Next", "Avenir", "Helvetica Neue", Arial, system-ui, sans-serif; letter-spacing: .06em; }
+    .fa-botons { display: flex; gap: 8px; }
+    .fa-si { background: var(--c-ok); border-color: var(--c-ok-vora); color: var(--tinta); }
+    .fa-no { background: var(--c-esborrar); border-color: var(--c-esborrar-vora); color: var(--tinta); }
+    .fa-fila.feta-si { background: color-mix(in srgb, var(--c-ok) 35%, var(--superficie)); }
+    .fa-fila.feta-no { opacity: .6; }
+    .fa-estat { font-weight: 700; }
+    .fa-afegides-llista { margin: 0; }
+    .fa-peu { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; }
+    .fa-oblida { background: none; border: none; color: var(--text-suau); text-decoration: underline; cursor: pointer; font: inherit; font-size: .9rem; }
+    .missatge { min-height: 3.2rem; padding: 8px 12px; border-radius: var(--radi); text-align: center; background: var(--superficie);
+      border: 2px solid var(--vora); font-weight: 700; font-size: 1.1rem; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+    .missatge small { font-weight: 500; font-size: .98rem; }
+    .missatge small:empty { display: none; }
+    .missatge.es-pista { background: var(--c-pista); border-color: var(--c-pista-vora); color: var(--tinta); }
+    .missatge.es-error { background: var(--c-esborrar); border-color: var(--c-esborrar-vora); color: var(--tinta); }
+    .missatge.es-guanyat { background: var(--c-ok); border-color: var(--c-ok-vora); color: var(--tinta); }
+    .missatge.es-info { background: var(--c-info); border-color: var(--c-info-vora); color: var(--tinta); }
+    .peu { display: flex; flex-direction: column; gap: 10px; }
+    .botons-peu { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .btn-pista { background: var(--c-pista); border-color: var(--c-pista-vora); color: var(--tinta); }
+    @keyframes sacseig { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .sacseig { animation: sacseig .25s 2; }
+
+    /* Tauleta i portàtil (criteri «ple») */
+    @media (min-width: 601px) and (min-height: 501px) {
+      .tauler { --fl: clamp(200px, min(34vw, 50vh), 460px); }
+      .accions .btn { font-size: clamp(1rem, 2.3vh, 1.3rem); padding: .5em 1.1em; }
+      .costat-llista { min-height: 0; }
+      .mot { font-size: clamp(1rem, 2.3vh, 1.45rem); padding: .25em .6em; }
+      .llista { gap: 8px; }
+      main.joc.ple > #pantalla-inici { justify-content: center; }
+    }
+    @media (orientation: portrait) and (min-width: 601px) and (min-height: 501px) {
+      .tauler { --fl: clamp(240px, min(58vw, 32vh), 460px); }
+      .tauler:has(.llista.grans) { --fl: clamp(240px, min(60vw, 31vh), 480px); }
+      .caixes .mot { font-size: clamp(1.15rem, 2.2vh, 1.6rem); min-height: 2em; }
+      .costat-llista:has(.llista.grans) { align-self: stretch; max-height: 100%; }
+      .costat-llista:has(.llista.grans) .llista { overflow-y: auto; }
+      #zona { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: 18px; }
+      .costat-llista { width: 100%; }
+      .caixes { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+    }
+    /* Mòbil */
+    @media (orientation: portrait) and (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
+      .barra-joc { padding: 6px 0; }
+      .barra-joc h1 { font-size: 1.1rem; }
+      .cap-joc { margin: 0 0 6px; gap: 6px; }
+      .dada { font-size: .8rem; padding: 2px 8px; }
+      .progres i { width: 8px; height: 8px; }
+      .cap-joc .btn { padding: 5px 10px; font-size: .85rem; white-space: nowrap; }
+      .tauler { padding: 8px; gap: 6px; }
+      .enunciat { font-size: .92rem; }
+      .accions .btn { padding: 5px 12px; font-size: .95rem; }
+      .mot { font-size: .9rem; padding: 2px 7px; }
+      .missatge { min-height: 0; padding: 5px 8px; font-size: .95rem; }
+      .missatge small { font-size: .85rem; }
+      .botons-peu .btn { padding: 6px 14px; font-size: .95rem; }
+      .inici .explica { font-size: .9rem; }
+    }
+    @media (orientation: portrait) and (max-width: 600px) {
+      .progres { display: none; }
+      .tauler { --fl: min(72vw, 32vh); }
+      .tauler:has(.llista.grans) { --fl: min(74vw, 31vh); }
+      #zona { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; grid-template-rows: auto minmax(0, 1fr); }
+      .costat-flor { gap: 8px; }
+      .costat-llista { width: 100%; min-height: 0; padding: 8px; }
+      .costat-llista h3 { display: none; }
+      .caixes { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 6px; }
+      .caixes .mot { font-size: 1.15rem; min-height: 2.2em; padding: .3em .3em; border-radius: 10px; }
+      .costat-llista:has(.llista.grans) { align-self: stretch; max-height: 100%; }
+      .costat-llista:has(.llista.grans) .llista { overflow-y: auto; }
+    }
+    @media (orientation: portrait) and (max-width: 600px) and (max-height: 700px) {
+      .tauler:has(.llista.grans) { --fl: min(70vw, 28vh); }
+      .caixes .mot { font-size: 1.05rem; min-height: 1.9em; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .tauler { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "zona" "peu"; --fl: min(44vh, 26vw); }
+      .tauler #zona { grid-template-columns: auto minmax(0, 1fr); }
+      .tauler .enunciat { display: none; }
+      .tauler #zona { grid-area: zona; gap: 12px; }
+      .tauler .peu { grid-area: peu; flex-direction: row; align-items: center; }
+      .tauler .peu .missatge { flex: 1; }
+      .escrit { min-width: 0; width: 100%; }
+      .costat-llista { min-height: 0; padding: 6px 8px; }
+      .costat-llista h3 { display: none; }
+      .inici .explica { display: none; }
+      .comencar { margin: 12px 0 4px; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      /* La flor a l'esquerra; al seu costat, la paraula que s'escriu i, a sota, els tres botons en fila */
+      .costat-flor { display: grid; grid-template-columns: var(--fl) minmax(10.5em, auto); grid-template-rows: 1fr auto auto 1fr; gap: 6px 10px; align-items: center; }
+      .costat-flor .flor { grid-row: 1 / 5; grid-column: 1; }
+      .costat-flor .escrit { grid-column: 2; grid-row: 2; font-size: 1.3rem; }
+      .costat-flor .accions { grid-column: 2; grid-row: 3; flex-wrap: wrap; gap: 5px; }
+      .costat-flor .accions .btn { padding: 5px 9px; }
+      .caixes { gap: 6px; grid-template-columns: repeat(var(--cols2), minmax(0, 1fr)); }
+      .caixes .mot { font-size: 1rem; min-height: 1.9em; padding: .2em .4em; border-radius: 10px; }
+    }
+
+    /* Fitxa per imprimir */
+    .ffl { display: flex; flex-direction: column; align-items: center; gap: 3mm; }
+    .ffl-flor { position: relative; width: 60mm; height: 60mm; --pt: 13mm; --r: 18mm; }   /* prou gran perquè els pètals girats no en surtin */
+    .ffl-flor.molt { --pt: 10.5mm; --r: 19mm; }
+    .ffl-flor span { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; font: 900 calc(var(--pt) * .52) system-ui, sans-serif; color: #3B3355; }
+    .ffl-p { width: var(--pt); height: calc(var(--pt) * 1.3); margin: calc(var(--pt) * -.65) 0 0 calc(var(--pt) * -.5); border-radius: 50% 50% 46% 46% / 62% 62% 38% 38%;
+      background: #FFE7CC; border: .4mm solid #F2B56B; transform: rotate(var(--a)) translateY(calc(var(--r) * -1)); }
+    .ffl-p b { transform: rotate(calc(var(--a) * -1)); }
+    .ffl-c { width: 16mm; height: 16mm; margin: -8mm 0 0 -8mm; border-radius: 50%; background: #FFF6B8; border: .5mm solid #E8C94A; font-size: 8mm !important; }
+    .ffl-quantes { text-transform: none !important; letter-spacing: 0; font-size: 10pt; font-weight: 700; color: #6B6385; }
+    /* Les ratlles i les solucions ocupen el mateix espai: així totes les caixes de la fitxa i de les solucions fan igual */
+    .ffl-linies, .ffl-sol { height: 40mm; }
+    .ffl-linies { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 7mm; align-content: start; gap: 1mm 4mm; }
+    .ffl-linies i { display: block; height: 7mm; border-bottom: .4mm dashed #9A93B0; }
+    .ffl-sol { width: 100%; font-size: 9pt; line-height: 1.45; overflow: hidden; text-align: center; color: #3E9A3A; font-weight: 700; }
+    .ffl-sol b { text-decoration: underline; }
+    .ffl.maj .ffl-sol, .ffl.maj .ffl-flor span { text-transform: uppercase; }
+    .ffl.min .ffl-flor span { text-transform: lowercase; }
+  </style>
+</head>
+<body>
+  <nav class="barra-joc">
+    <a href="../../">← Inici</a>
+    <h1>🌼 La flor de lletres</h1>
+  </nav>
+
+  <main class="joc ple">
+    <!-- ================= INICI ================= -->
+    <section class="inici" id="pantalla-inici">
+      <div class="grup" id="grup-nivell">
+        <h2 class="titol">Nivell</h2>
+        <div class="opcions" id="op-nivell">
+          <button type="button" data-v="facil" aria-pressed="true">🌱 Fàcil<small>5 lletres</small></button>
+          <button type="button" data-v="mitja" aria-pressed="false">Mitjà<small>6 lletres</small></button>
+          <button type="button" data-v="dificil" aria-pressed="false">Difícil<small>7 lletres</small></button>
+        </div>
+      </div>
+      <div class="grup" id="grup-temes">
+        <h2 class="titol">De quin tema? <small class="nota">(un o més)</small></h2>
+        <div class="opcions temes" id="op-temes">
+          <button type="button" data-v="tots" aria-pressed="true">🌈 Tots</button>
+          <button type="button" data-v="animals" aria-pressed="false">🐾 Animals</button>
+          <button type="button" data-v="persones" aria-pressed="false">🧑 <span class="llarg">Persones i cos</span><span class="curt">Persones</span></button>
+          <button type="button" data-v="casa" aria-pressed="false">🏠 <span class="llarg">Casa i roba</span><span class="curt">Casa</span></button>
+          <button type="button" data-v="menjar" aria-pressed="false">🍎 <span class="llarg">Menjar i fruita</span><span class="curt">Menjar</span></button>
+          <button type="button" data-v="natura" aria-pressed="false">🌳 Natura</button>
+          <button type="button" data-v="escola" aria-pressed="false">🏫 <span class="llarg">Escola, ciutat i jocs</span><span class="curt">Escola</span></button>
+        </div>
+      </div>
+      <div class="grup" id="grup-objectiu">
+        <h2 class="titol">Què vols fer?</h2>
+        <div class="opcions" id="op-objectiu">
+          <button type="button" data-v="una" aria-pressed="true">🌼 Trobar-ne una</button>
+          <button type="button" data-v="cinc" aria-pressed="false">🌻 Trobar-ne <span class="n-meta">5</span></button>
+          <button type="button" data-v="totes" aria-pressed="false">🌺 Trobar-les totes<small>una sola flor</small></button>
+        </div>
+      </div>
+      <div class="grup" id="grup-flors">
+        <h2 class="titol">Quantes flors?</h2>
+        <div class="opcions" id="op-flors">
+          <button type="button" data-v="1" aria-pressed="false">1</button>
+          <button type="button" data-v="3" aria-pressed="false">3</button>
+          <button type="button" data-v="6" aria-pressed="false">6</button>
+          <button type="button" data-v="10" aria-pressed="false">10</button>
+        </div>
+      </div>
+      <div class="grup" id="grup-lletra">
+        <h2 class="titol">Lletra</h2>
+        <div class="opcions" id="op-lletra">
+          <button type="button" data-v="maj" aria-pressed="true">MAJÚSCULA</button>
+          <button type="button" data-v="min" aria-pressed="false">minúscula</button>
+        </div>
+      </div>
+      <p class="explica">Fes paraules amb les lletres de la flor. Totes han de portar la lletra groga del centre.</p>
+      <div class="comencar"><button class="btn" id="btn-comencar" type="button">Comença! 🌼</button>
+        <button class="btn btn-adult" type="button" hidden aria-label="Paraules per mirar amb un adult">📝 <span class="txt-adult">Per mirar amb un adult</span> <b></b></button></div>
+    </section>
+
+    <!-- ================= JOC ================= -->
+    <section id="pantalla-joc" hidden>
+      <div class="cap-joc">
+        <div class="dades" id="dades"></div>
+        <span class="cap-botons">
+          <button class="btn btn-adult" type="button" hidden aria-label="Paraules per mirar amb un adult">📝 <b></b></button>
+          <button class="btn" id="btn-nova" type="button">↺ Nova partida</button>
+        </span>
+      </div>
+      <div class="tauler" id="tauler">
+        <div id="zona">
+          <div class="costat-flor">
+            <div class="flor" id="flor"></div>
+            <div class="escrit" id="escrit" aria-live="polite" data-buit="Toca les lletres"></div>
+            <div class="accions">
+              <button class="btn btn-esborra" id="btn-esborra" type="button" aria-label="Esborra l'última lletra">⌫</button>
+              <button class="btn" id="btn-barreja" type="button" aria-label="Barreja els pètals">🔀</button>
+              <button class="btn btn-comprova" id="btn-comprova" type="button">Comprova</button>
+            </div>
+          </div>
+          <div class="costat-llista">
+            <h3 id="titol-llista">Paraules</h3>
+            <div class="llista" id="llista"></div>
+            <div class="extres" id="extres" hidden></div>
+          </div>
+        </div>
+        <div class="peu franja">
+          <div class="missatge" id="missatge" aria-live="polite"><span id="msg-text"></span><small id="msg-extra"></small></div>
+          <div class="botons-peu">
+            <button class="btn btn-pista" id="btn-pista" type="button">💡 <span class="txt-llarg">Vull una pista</span><span class="txt-curt">Pista</span></button>
+            <button class="btn" id="btn-seguent" type="button" hidden>Següent flor ▶</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="finestra-adult" class="finestra-adult" aria-labelledby="fa-titol">
+    <h2 id="fa-titol">📝 Per mirar amb un adult</h2>
+    <p class="fa-explica">Són paraules que el joc no coneix, o que existeixen però que el joc no dona per bones (paraulotes, paraules que fan mal o que parlen de violència). Mireu-les i parleu-ne junts: si decidiu que és bona, a partir d'ara valdrà (⭐ extra).</p>
+    <p class="fa-buit">No n'hi ha cap per mirar.</p>
+    <div class="fa-llista"></div>
+    <div class="fa-afegides" hidden><h3>Paraules afegides en aquest aparell</h3><p class="fa-afegides-llista"></p></div>
+    <div class="fa-peu"><button class="fa-oblida" id="fa-oblida" type="button">Esborrar el que s'ha decidit</button><button class="btn" id="fa-tanca" type="button">Tanca</button></div>
+  </dialog>
+
+  <script src="../../js/pantalla.js"></script>
+  <script src="../../js/preferencies.js"></script>
+  <script src="../../js/celebracio.js"></script>
+  <script src="../../js/imprimir.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    // Flors per partida: Trobar-ne una, 6 · Trobar-ne 5 (3 al Fàcil), 4 · Trobar-les totes, una sola flor
+    // Quantes flors per partida: les tria qui juga («Quantes flors?»); en canviar «Què vols fer?» es proposa la de cada mode
+    const FLORS_PROPOSTA = { una: 6, cinc: 3, totes: 1 };
+    const nFlors = () => Number((config.flors || {})[config.objectiu]) || FLORS_PROPOSTA[config.objectiu] || 6;
+    const meta = () => config.nivell === 'facil' ? 3 : 5;
+    const CLAU = 'appjocs.flor.opcions';
+    const config = { nivell: 'facil', objectiu: 'una', lletra: 'maj', temes: ['tots'] };
+    // Comptador i caixes buides (una per paraula): només a «Trobar-les totes»
+    const ambComptador = () => config.objectiu === 'totes';
+    // Temes del Fàcil: la paraula de la flor és d'aquests temes (les altres paraules també valen).
+    // Cada grup aplega temes del diccionari infantil (documentacio/eines/diccionari-infantil.json); ho fa l'eina flors.py.
+    const TEMES = {
+      animals:  { nom: 'Animals', emoji: '🐾' },
+      persones: { nom: 'Persones i cos', emoji: '🧑' },
+      casa:     { nom: 'Casa i roba', emoji: '🏠' },
+      menjar:   { nom: 'Menjar i fruita', emoji: '🍎' },
+      natura:   { nom: 'Natura', emoji: '🌳' },
+      escola:   { nom: 'Escola, ciutat i jocs', emoji: '🏫' },
+    };
+    const ambTemes = () => config.nivell === 'facil' && !config.temes.includes('tots');
+    // El tema (de TEMES) d'una paraula de la flor, si és d'un dels temes triats
+    const temaDe = e => ambTemes() ? config.temes.find(t => TEMES[t] && e.temes.includes(t)) : null;
+    let F = null, idx = -1, resultats = [], escrit = [], esperant = false, seguentT = null, usades = [], apuntades = [];
+    let totalTrobades = 0, totalPossibles = 0, totalExtres = 0;
+    const NIVELLS = {};   // les flors de cada nivell (flors-<nivell>.json), quan ja s'han carregat
+
+    const triar = a => a[Math.floor(Math.random() * a.length)];
+    const barrejar = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+    // La clau d'una paraula: en majúscules, sense accents ni punt volat (la Ç es queda: és una lletra pròpia)
+    const clau = w => w.replace(/·/g, '').toUpperCase().replace(/Ç/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'Ç');
+    const lletra = l => config.lletra === 'min' ? l.toLocaleLowerCase('ca') : l;
+    const mostra = w => config.lletra === 'min' ? w.toLocaleLowerCase('ca') : w.toLocaleUpperCase('ca');
+
+    // ---------------- Les flors ----------------
+    // Cada nivell té les seves flors preparades (flors-<nivell>.json, fetes amb documentacio/eines/flors.py):
+    // c = lletra del centre, p = pètals, compten = paraules conegudes (les que compten; formes amb accent separades per /),
+    // extra = la resta de paraules del DISC que es poden fer amb aquestes lletres (valen com a ⭐ extra, però no compten).
+    // parlar = les que el joc no dona per bones (en parlen amb un adult); temes = temes de la paraula de la flor;
+    // g = el tema de cada paraula de compten (en el mateix ordre, «-» si no en té), per a l'emoji de la llista.
+    async function carregar(nivell = config.nivell) {
+      if (!NIVELLS[nivell]) NIVELLS[nivell] = (await fetch(`flors-${nivell}.json`).then(r => r.json())).flors;
+    }
+
+    // Una flor del nivell que no hagi sortit (al Fàcil, dels temes triats si n'hi ha prou)
+    function crearFlor(nivell = config.nivell, evitar = usades) {
+      const totes = NIVELLS[nivell];
+      if (!totes) return null;
+      let pool = totes;
+      if (nivell === 'facil' && !config.temes.includes('tots')) {
+        const delTema = totes.filter(f => (f.temes || []).some(t => config.temes.includes(t)));
+        if (delTema.some(f => !evitar.includes(f.c + f.p))) pool = delTema;
+      }
+      let lliures = pool.filter(f => !evitar.includes(f.c + f.p));
+      if (!lliures.length) lliures = pool;
+      const f = triar(lliures);
+      const lletres = new Set([f.c, ...f.p]);
+      const grups = (f.g || '').split(' ');
+      const paraules = f.compten.map((t, i) => {
+        const formes = t.split('/'); const k = clau(formes[0]);
+        return { k, formes, curta: k.length < 3, lletres: new Set(k), temes: (grups[i] || '-').split(',') };
+      });
+      const florKs = new Set(paraules.filter(x => x.lletres.size === lletres.size).map(x => x.k));
+      return { centre: f.c, petals: barrejar([...f.p]), lletres, clauLl: f.c + f.p, paraules, florKs, extraTxt: f.extra, extra: null, parlar: new Set((f.parlar || '').split(' ')),
+        trobades: new Set(), ordre: [], dites: new Set(), extres: [], pistes: 0, objPista: null };
+    }
+    // ⭐ Les extra: les del DISC de la flor i les que un adult ha dit que són bones (📝)
+    function esExtra(k) {
+      if (!F.extra) F.extra = new Set(F.extraTxt.split(' '));
+      return F.extra.has(k) || Adult.aprovades().includes(k);
+    }
+
+    // ---------------- 📝 Per mirar amb un adult ----------------
+    // Les paraules que el joc no coneix es guarden en aquest aparell fins que un adult les mira:
+    // ✓ És bona → a partir d'ara valen com a ⭐ extra (a totes les flors on es puguin fer) · ✗ No → no val.
+    const Adult = (() => {
+      const llegir = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
+      const desar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+      const C_PEND = 'appjocs.flor.pendents', C_BONES = 'appjocs.flor.aprovades', C_NO = 'appjocs.flor.rebutjades';
+      const pendents = () => llegir(C_PEND), aprovades = () => llegir(C_BONES), rebutjades = () => llegir(C_NO);
+      function apuntar(k) { const p = pendents(); if (!p.includes(k)) { p.push(k); desar(C_PEND, p); } pintarBoto(); }
+      function pintarBoto() {
+        const n = pendents().length;
+        document.querySelectorAll('.btn-adult').forEach(b => { b.hidden = n === 0 && !aprovades().length; b.querySelector('b').textContent = n || ''; });
+      }
+      function obrir() {
+        const d = $('finestra-adult'); const llista = d.querySelector('.fa-llista'); llista.innerHTML = '';
+        const p = pendents();
+        d.querySelector('.fa-buit').hidden = p.length > 0;
+        p.forEach(k => {
+          const fila = el('div', 'fa-fila');
+          fila.appendChild(el('span', 'fa-mot', mostra(k)));
+          const si = el('button', 'btn fa-si', '✓ És bona'); si.type = 'button';
+          const no = el('button', 'btn fa-no', '✗ No'); no.type = 'button';
+          const decidir = bona => {
+            desar(C_PEND, pendents().filter(x => x !== k));
+            if (bona) { const a = aprovades(); if (!a.includes(k)) a.push(k); desar(C_BONES, a); }
+            else { const r = rebutjades(); if (!r.includes(k)) r.push(k); desar(C_NO, r); }
+            fila.classList.add(bona ? 'feta-si' : 'feta-no');
+            fila.querySelector('.fa-botons').replaceChildren(el('span', 'fa-estat', bona ? '✓ Afegida' : '✗ No val'));
+            pintarBoto();
+          };
+          si.addEventListener('click', () => decidir(true)); no.addEventListener('click', () => decidir(false));
+          const bs = el('span', 'fa-botons'); bs.append(si, no); fila.appendChild(bs);
+          llista.appendChild(fila);
+        });
+        const a = aprovades();
+        d.querySelector('.fa-afegides').hidden = !a.length;
+        d.querySelector('.fa-afegides-llista').textContent = a.map(mostra).join(' · ');
+        d.showModal();
+      }
+      return { pendents, aprovades, rebutjades, apuntar, obrir, pintarBoto,
+        oblidar() { desar(C_BONES, []); desar(C_NO, []); pintarBoto(); obrir(); } };
+    })();
+
+    // ---------------- Inici ----------------
+    try { Object.assign(config, JSON.parse(localStorage.getItem(CLAU) || '{}')); } catch {}
+    function grupOpcions(id, k) {
+      const bs = $(id).querySelectorAll('button');
+      const marca = () => bs.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === config[k]));
+      bs.forEach(b => b.addEventListener('click', () => { config[k] = b.dataset.v; marca(); try { localStorage.setItem(CLAU, JSON.stringify(config)); } catch {} }));
+      if (![...bs].some(b => b.dataset.v === config[k])) config[k] = bs[0].dataset.v;
+      marca();
+    }
+    // Temes: un o més; «Tots» va sol
+    (function () {
+      const bs = $('op-temes').querySelectorAll('button');
+      if (!Array.isArray(config.temes)) config.temes = ['tots'];
+      config.temes = config.temes.filter(t => t === 'tots' || TEMES[t]);
+      if (!config.temes.length) config.temes = ['tots'];
+      const marca = () => bs.forEach(b => b.setAttribute('aria-pressed', config.temes.includes(b.dataset.v)));
+      bs.forEach(b => b.addEventListener('click', () => {
+        const v = b.dataset.v;
+        if (v === 'tots') config.temes = ['tots'];
+        else {
+          const t = config.temes.filter(x => x !== 'tots');
+          config.temes = t.includes(v) ? t.filter(x => x !== v) : [...t, v];
+          if (!config.temes.length) config.temes = ['tots'];
+        }
+        marca(); try { localStorage.setItem(CLAU, JSON.stringify(config)); } catch {}
+      }));
+      marca();
+    })();
+    // El grup de temes només surt al Fàcil
+    const mirarTemes = () => { $('grup-temes').hidden = config.nivell !== 'facil'; document.querySelectorAll('.n-meta').forEach(e => { e.textContent = meta(); }); };
+    $('op-nivell').addEventListener('click', () => setTimeout(mirarTemes));
+    mirarTemes();
+    grupOpcions('op-nivell', 'nivell'); grupOpcions('op-objectiu', 'objectiu'); grupOpcions('op-lletra', 'lletra');
+    // Quantes flors: es guarda per a cada «Què vols fer?» (config.flors = { una: 6, cinc: 3, totes: 1 })
+    (function () {
+      if (!config.flors || typeof config.flors !== 'object') config.flors = { ...FLORS_PROPOSTA };
+      const bs = $('op-flors').querySelectorAll('button');
+      const marca = () => bs.forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.v) === nFlors()));
+      bs.forEach(b => b.addEventListener('click', () => {
+        config.flors[config.objectiu] = Number(b.dataset.v); marca();
+        try { localStorage.setItem(CLAU, JSON.stringify(config)); } catch {}
+      }));
+      $('op-objectiu').addEventListener('click', () => setTimeout(marca));
+      marca();
+    })();
+
+    $('btn-comencar').addEventListener('click', comencar);
+    $('btn-nova').addEventListener('click', () => { clearTimeout(seguentT); Celebracio.tancar(); esperant = false; $('pantalla-joc').hidden = true; $('pantalla-inici').hidden = false; });
+    $('btn-esborra').addEventListener('click', () => esborrar());
+    $('btn-barreja').addEventListener('click', () => { if (!F) return; F.petals = barrejar(F.petals); pintarFlor(); });
+    $('btn-comprova').addEventListener('click', comprovar);
+    $('btn-pista').addEventListener('click', donarPista);
+    $('btn-seguent').addEventListener('click', () => { if (esperant) acabarFlor(); });
+    // Teclat de l'ordinador: les lletres de la flor, ⌫ i Retorn
+    document.addEventListener('keydown', e => {
+      if (!esperant || $('pantalla-joc').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest && e.target.closest('input, textarea, dialog, .fitxa-vista')) return;
+      if (e.key === 'Backspace') { e.preventDefault(); esborrar(); return; }
+      if (e.key === 'Enter') { if (e.target.closest && e.target.closest('button')) return; e.preventDefault(); comprovar(); return; }
+      if (e.key.length !== 1) return;
+      const l = clau(e.key);
+      if (!/^[A-ZÇ]$/.test(l)) return;
+      if (F.lletres.has(l)) posar(l, l === F.centre ? document.querySelector('.centre') : [...document.querySelectorAll('.petal')].find(p => p.dataset.l === l));
+      else { mostrar(`La ${lletra(l)} no és a la flor`, 'Només pots fer servir les lletres de la flor.', 'error'); sacsejar($('escrit')); }
+    });
+
+    async function comencar() {
+      try { await carregar(); }
+      catch (e) { console.error(e); alert("No s'han pogut carregar les paraules. Torna-ho a provar."); return; }
+      idx = -1; resultats = []; usades = []; apuntades = []; totalTrobades = 0; totalPossibles = 0; totalExtres = 0;
+      $('pantalla-inici').hidden = true; $('pantalla-joc').hidden = false;
+      window.scrollTo({ top: 0 });
+      seguent();
+    }
+
+    // ---------------- Una flor ----------------
+    function seguent() {
+      clearTimeout(seguentT);
+      idx++;
+      if (idx >= nFlors()) return final();
+      F = crearFlor();
+      if (!F) { usades = []; F = crearFlor(); }
+      usades.push(F.clauLl);
+      escrit = []; esperant = true;
+      pintarFlor(); pintarEscrit(); pintarLlista(); pintarExtres();
+      $('btn-pista').disabled = false; $('btn-seguent').hidden = true;
+      $('btn-seguent').textContent = config.objectiu === 'totes' ? 'Ja n\'hi ha prou ▶' : 'Següent flor ▶';
+      $('flor').classList.remove('quieta');
+      [$('btn-esborra'), $('btn-barreja'), $('btn-comprova')].forEach(b => b.disabled = false);
+      const n = F.paraules.length;
+      mostrar(config.objectiu === 'una' ? 'Fes una paraula amb les lletres de la flor'
+        : config.objectiu === 'cinc' ? `Troba'n ${Math.min(meta(), n)}!`
+        : `Hi ha ${n} paraules. Troba-les totes!`,
+        `Totes porten la ${lletra(F.centre)} del centre.`);
+      pintarDades();
+    }
+
+    function pintarFlor() {
+      const f = $('flor'); f.innerHTML = '';
+      const n = F.petals.length;
+      f.classList.toggle('p-poc', n <= 4); f.classList.toggle('p-molt', n >= 8);
+      F.petals.forEach((l, i) => {
+        const b = el('button', 'petal'); b.type = 'button'; b.dataset.l = l;
+        b.style.setProperty('--a', (i * 360 / n) + 'deg');
+        b.appendChild(el('span', '', lletra(l)));
+        b.setAttribute('aria-label', 'Lletra ' + lletra(l));
+        b.addEventListener('click', () => posar(l, b));
+        f.appendChild(b);
+      });
+      const c = el('button', 'centre', lletra(F.centre)); c.type = 'button';
+      c.setAttribute('aria-label', 'Lletra del centre: ' + lletra(F.centre));
+      c.addEventListener('click', () => posar(F.centre, c));
+      f.appendChild(c);
+    }
+    function posar(l, b) {
+      if (!esperant || escrit.length >= 14) return;
+      escrit.push(l); pintarEscrit();
+      if (b) { b.classList.remove('toc'); void b.offsetWidth; b.classList.add('toc'); }
+    }
+    function esborrar() { if (!esperant || !escrit.length) return; escrit.pop(); pintarEscrit(); }
+    function pintarEscrit() {
+      const e = $('escrit'); e.innerHTML = '';
+      escrit.forEach(l => e.appendChild(el('span', l === F.centre ? 'c' : '', lletra(l))));
+    }
+
+    // ---------------- Comprovar ----------------
+    function comprovar() {
+      if (!esperant) return;
+      const k = escrit.join('');
+      if (!k) { mostrar('Primer escriu una paraula', 'Toca les lletres de la flor.', 'info'); return; }
+      const curtaOk = config.nivell === 'facil' && k.length === 2;
+      if (k.length < 3 && !curtaOk) return rebutjar(config.nivell === 'facil' ? 'Ha de tenir 2 lletres o més' : 'Ha de tenir 3 lletres o més', '', 'error');
+      if (!k.includes(F.centre)) return rebutjar(`Ha de portar la ${lletra(F.centre)} del centre`, 'Totes les paraules porten la lletra groga.', 'error');
+      const p = F.paraules.find(x => x.k === k);
+      if (!p) {
+        const w = mostra(k);
+        escrit = []; pintarEscrit();
+        if (k.length >= 3 && esExtra(k)) {
+          // ⭐ Una paraula que existeix però que no és de les que compten (rara, un plural, un verb conjugat…)
+          if (F.extres.includes(k)) { mostrar('Ja la tens!', config.objectiu === 'totes' ? 'És a les ⭐ extra.' : '', 'info'); return; }
+          F.extres.push(k); totalExtres++;
+          Celebracio.petita($('escrit'));
+          // A Trobar-ne una i Trobar-ne 5, una extra és una paraula bona: omple una caixa i fa avançar
+          if (config.objectiu !== 'totes') { F.ordre.push(k); return avancar(k, [w], false, `⭐ Paraula extra: «${w}»`); }
+          pintarExtres(k);
+          mostrar(`⭐ Paraula extra: «${w}»`, 'Existeix, però no és de les que busquem.', 'guanyat');
+          return;
+        }
+        if (Adult.rebutjades().includes(k)) { mostrar(`«${w}» no val`, 'Ja l\'heu mirada amb un adult i vau decidir que no val.', 'error'); return; }
+        if (F.parlar.has(k)) {
+          // Existeix, però el joc no la dona per bona (paraulota, paraula que fa mal, violència…): se'n parla amb un adult
+          if (!apuntades.includes(k)) apuntades.push(k);
+          Adult.apuntar(k);
+          mostrar(`«${w}»: d'aquesta en parlareu amb un adult`, '📝 L\'apunto perquè la mireu junts.', 'info');
+          return;
+        }
+        // No la coneix: no és un error. S'apunta perquè la mireu amb un adult (pot ser bona).
+        if (!apuntades.includes(k)) apuntades.push(k);
+        Adult.apuntar(k);
+        mostrar(`«${w}»: aquesta no la conec`, '📝 L\'apunto perquè la miris amb un adult (botó 📝).', 'info');
+        return;
+      }
+      if (F.trobades.has(k) || F.dites.has(k)) {
+        escrit = []; pintarEscrit();
+        mostrar('Ja la tens!', 'Busca\'n una altra.', 'info');
+        const m = document.querySelector(`.mot[data-k="${k}"]`); if (m) { m.classList.remove('nou'); void m.offsetWidth; m.classList.add('nou'); }
+        return;
+      }
+      trobada(p);
+    }
+    function rebutjar(t, extra, estat) { mostrar(t, extra, estat); sacsejar($('escrit')); }
+
+    // Trobar-ne una / Trobar-ne 5: compten les paraules que compten i les ⭐ extra (F.ordre); s'acaba la flor en arribar a la meta
+    function avancar(k, formesTxt, deLaFlor, titol) {
+      escrit = []; pintarEscrit();
+      pintarLlista(k);
+      const formes = formesTxt.join(' / ');
+      const N = config.objectiu === 'una' ? 1 : Math.min(meta(), F.paraules.length);
+      const fetes = F.ordre.length + F.dites.size;   // les que diu la pista (en groc) també omplen una caixa
+      if (fetes >= N) {
+        esperant = false; tancarFlor();
+        resultats.push(F.pistes ? 'ajuda' : 'be');
+        totalPossibles += N;
+        if (config.objectiu === 'una') mostrar(titol, deLaFlor ? `«${formes}» fa servir totes les lletres.` : titol.startsWith('⭐') ? 'És una paraula de veritat. Molt bé!' : `«${formes}»`, 'guanyat');
+        else mostrar(`🎉 Ja en tens ${fetes}!`, deLaFlor ? `«${formes}» és la paraula de la flor 🌼` : `«${formes}» era l'última que et calia.`, 'guanyat');
+        $('btn-seguent').hidden = true;
+        pintarDades();
+        seguentT = Pantalla.despres(seguent, config.objectiu === 'una' ? 1800 : 2200);
+        return;
+      }
+      $('btn-seguent').hidden = false;
+      mostrar(titol, `«${formes}» · Te'n ${N - fetes === 1 ? 'falta 1' : `falten ${N - fetes}`}.`, titol.startsWith('💡') ? 'pista' : 'guanyat');
+      pintarDades();
+    }
+    function trobada(p) {
+      F.trobades.add(p.k); F.ordre.push(p.k); totalTrobades++;
+      if (F.objPista === p.k) F.objPista = null;
+      escrit = []; pintarEscrit();
+      pintarLlista(p.k);
+      Celebracio.petita($('escrit'));
+      const formes = p.formes.map(mostra).join(' / ');
+      const deLaFlor = F.florKs.has(p.k);
+      const titol = deLaFlor ? '🌼 Has trobat la paraula de la flor!' : Preferencies.felicitacio('✓ Molt bé!');
+      if (config.objectiu !== 'totes') return avancar(p.k, p.formes.map(mostra), deLaFlor, titol);
+      const falten = F.paraules.length - F.trobades.size - F.dites.size;
+      $('btn-seguent').hidden = false;
+      if (falten === 0) {
+        esperant = false; tancarFlor();
+        resultats.push(F.pistes ? 'ajuda' : 'be');
+        totalPossibles += F.paraules.length;
+        mostrar('🎉 Les has trobades totes!', `«${formes}» era l'última.`, 'guanyat');
+        $('btn-seguent').hidden = true;
+        pintarDades();
+        seguentT = Pantalla.despres(seguent, 2200);
+        return;
+      }
+      mostrar(titol, `«${formes}» · En ${falten === 1 ? 'falta 1' : `falten ${falten}`}.`, 'guanyat');
+      pintarDades();
+    }
+
+    // «Següent flor ▶» (Trobar-les totes): les que falten surten en gris per aprendre-les
+    function acabarFlor() {
+      esperant = false; tancarFlor();
+      resultats.push(F.trobades.size ? 'fet' : 'ajuda');
+      totalPossibles += config.objectiu === 'cinc' ? Math.min(meta(), F.paraules.length) : F.paraules.length;
+      $('btn-seguent').hidden = true;
+      pintarLlista(null, true);
+      const falten = F.paraules.length - F.trobades.size;
+      mostrar(`N'has trobat ${F.trobades.size} de ${F.paraules.length}`, falten === 1 ? 'La que faltava surt en gris: llegeix-la!' : falten ? 'Les que faltaven surten en gris: llegeix-les!' : '', 'info');
+      pintarDades();
+      seguentT = Pantalla.despres(seguent, 0, true);
+    }
+    function tancarFlor() {
+      $('flor').classList.add('quieta');
+      [$('btn-esborra'), $('btn-barreja'), $('btn-comprova'), $('btn-pista')].forEach(b => b.disabled = true);
+    }
+
+    // ---------------- Pista ----------------
+    // Sempre la mateixa paraula (la més curta que falta, millor de 3 lletres o més): 1a pista, la primera lletra;
+    // 2a, les dues primeres (en una de 2 o 3 lletres, només la primera); 3a, la paraula sencera (surt en groc i no compta com a trobada).
+    function donarPista() {
+      if (!esperant) return;
+      const queden = F.paraules.filter(p => !F.trobades.has(p.k) && !F.dites.has(p.k)).sort((a, b) => (a.k.length < 3) - (b.k.length < 3) || a.k.length - b.k.length || a.k.localeCompare(b.k));
+      if (!queden.length) return;
+      let p = F.paraules.find(x => x.k === F.objPista);
+      if (!p) { p = queden[0]; F.objPista = p.k; F.nivellPista = 0; }
+      F.nivellPista++; F.pistes++;
+      if (F.nivellPista >= 3) {
+        F.dites.add(p.k); F.objPista = null;
+        pintarLlista(p.k);
+        const formes = p.formes.map(mostra).join(' / ');
+        if (config.objectiu === 'una') {
+          esperant = false; tancarFlor(); resultats.push('ajuda'); totalPossibles += 1;
+          mostrar(`💡 Una paraula era «${formes}»`, 'Llegeix-la a la llista.', 'pista');
+          pintarDades();
+          seguentT = Pantalla.despres(seguent, 0, true);
+          return;
+        }
+        if (config.objectiu === 'cinc') return avancar(p.k, p.formes.map(mostra), false, `💡 «${formes}»`);
+        mostrar(`💡 «${formes}»`, 'Ja la tens a la llista. Busca\'n una altra!', 'pista');
+        if (F.paraules.length === F.trobades.size + F.dites.size) acabarFlor();
+        pintarDades();
+        return;
+      }
+      const forma = p.formes[0].replace(/·/g, '').toUpperCase();
+      // Les lletres que es veuen: 1a pista, la primera; 2a, les dues primeres (o la primera i l'última, si és curta)
+      const n = forma.length, curta = n <= 3;
+      const veure = F.nivellPista === 1 ? [0] : curta ? [0, n - 1] : [0, 1];
+      F.inicis = F.inicis || {};
+      F.inicis[p.k] = [...forma].map((l, i) => veure.includes(i) ? l : '_').join('');
+      pintarLlista();
+      const pr = mostra(forma[0] + (F.nivellPista > 1 && !curta ? forma[1] : ''));
+      mostrar('💡 Pista', `Hi ha una paraula de ${n} lletres que comença per «${pr}»` + (F.nivellPista > 1 && curta ? ` i acaba per «${mostra(forma[n - 1])}».` : '.'), 'pista');
+    }
+
+    // ---------------- La llista ----------------
+    function pintarExtres(nova) {
+      const s = $('extres'); s.hidden = !F.extres.length; s.innerHTML = '';
+      s.appendChild(el('span', 'extres-titol', '⭐'));
+      F.extres.forEach(k => { const m = el('span', 'mot extra', mostra(k)); if (k === nova) m.classList.add('nou'); s.appendChild(m); });
+    }
+    // Trobar-ne una / Trobar-ne 5: tantes caixes grosses com paraules cal trobar, que s'omplen per ordre
+    function caixaDe(p, estat, nova) {
+      const m = el('span', 'mot ' + estat); m.dataset.k = p.k;
+      m.textContent = p.formes.map(mostra).join(' / ');
+      const t = temaDe(p);
+      if (t) { const e = el('span', 'tema', TEMES[t].emoji); e.title = TEMES[t].nom; m.appendChild(e); }
+      if (F.florKs.has(p.k) && estat !== 'dita') m.classList.add('flor-mot');
+      if (p.k === nova) m.classList.add('nou');
+      return m;
+    }
+    function pintarObjectiu(nova, final) {
+      const L = $('llista'); L.innerHTML = ''; L.classList.add('grans');
+      const N = config.objectiu === 'una' ? 1 : Math.min(meta(), F.paraules.length);
+      $('titol-llista').textContent = config.objectiu === 'una' ? 'Troba\'n una' : `Troba'n ${N}`;
+      const caixes = el('div', 'caixes'); caixes.style.setProperty('--n', N);
+      caixes.style.setProperty('--cols', Math.min(N, 3)); caixes.style.setProperty('--cols2', N > 3 ? 2 : 1);
+      const fetes = [...F.ordre, ...[...F.dites].filter(k => !F.ordre.includes(k))].slice(0, N);
+      let pistaPosada = false;
+      for (let i = 0; i < N; i++) {
+        const k = fetes[i];
+        if (k) {
+          const p = F.paraules.find(x => x.k === k);
+          if (p) caixes.appendChild(caixaDe(p, F.trobades.has(k) ? 'trobat' : 'dita', nova));
+          else { const m = el('span', 'mot trobat extra-ok', mostra(k)); m.appendChild(el('span', 'tema', '⭐')); m.title = 'Paraula extra'; if (k === nova) m.classList.add('nou'); caixes.appendChild(m); }
+          continue;
+        }
+        const b = el('span', 'mot buit');
+        if (!final && !pistaPosada && F.objPista && F.inicis && F.inicis[F.objPista]) { b.textContent = mostra(F.inicis[F.objPista]); pistaPosada = true; }
+        else b.textContent = '?';
+        caixes.appendChild(b);
+      }
+      L.appendChild(caixes);
+      // En acabar la flor, les altres paraules que s'hi podien fer (en petit, per llegir-les)
+      if (final) {
+        const altres = F.paraules.filter(p => !fetes.includes(p.k)).sort((a, b) => a.k.length - b.k.length || a.k.localeCompare(b.k));
+        if (altres.length) {
+          const a = el('div', 'altres'); a.appendChild(el('span', 'altres-titol', 'També hi havia:'));
+          altres.forEach(p => a.appendChild(caixaDe(p, 'falta')));
+          L.appendChild(a);
+        }
+      }
+    }
+    function pintarLlista(nova, final) {
+      if (!ambComptador()) return pintarObjectiu(nova, final);
+      const L = $('llista'); L.innerHTML = ''; L.classList.remove('grans');
+      const amb = true;
+      $('titol-llista').textContent = `Paraules (${F.trobades.size} de ${F.paraules.length})`;
+      const ordre = F.paraules.slice().sort((a, b) => a.k.length - b.k.length || a.k.localeCompare(b.k));
+      let n = 0;
+      for (const p of ordre) {
+        const trobat = F.trobades.has(p.k), dita = F.dites.has(p.k);
+        if (!amb && !trobat && !dita && !final) continue;
+        const m = el('span', 'mot'); m.dataset.k = p.k;
+        if (trobat || dita || final) {
+          m.textContent = p.formes.map(mostra).join(' / ');
+          const t = temaDe(p);
+          if (t) { const e = el('span', 'tema', TEMES[t].emoji); e.title = TEMES[t].nom; m.appendChild(e); }
+          m.classList.add(trobat ? 'trobat' : dita ? 'dita' : 'falta');
+          if (F.florKs.has(p.k) && (trobat || final)) m.classList.add('flor-mot');
+        } else {
+          m.classList.add('buit');
+          m.textContent = F.inicis && F.inicis[p.k] ? mostra(F.inicis[p.k]) : '_'.repeat(p.k.length);
+          m.setAttribute('aria-label', `Paraula de ${p.k.length} lletres`);
+        }
+        if (p.k === nova) m.classList.add('nou');
+        L.appendChild(m); n++;
+      }
+      if (!n) L.appendChild(el('p', 'buida', 'Encara no n\'has trobat cap.'));
+    }
+
+    // ---------------- Final ----------------
+    function final() {
+      F = null; esperant = false;
+      let titol, subtitol, estrelles;
+      if (config.objectiu !== 'totes') {
+        const N = nFlors(), nets = resultats.filter(r => r === 'be').length;
+        titol = nets === N ? (N === 1 ? 'Sense pista!' : 'Totes sense pista!') : 'Partida acabada!';
+        subtitol = N === 1 ? (nets ? '1 flor sense pista' : '1 flor') : `${N} flors · ${nets} sense pista`;
+        // 3 estrelles: totes sense pista (amb 6 flors o més, se'n perdona una)
+        estrelles = nets >= (N >= 6 ? N - 1 : N) ? 3 : nets >= Math.ceil(N / 2) ? 2 : 1;
+      } else {
+        const part = totalPossibles ? totalTrobades / totalPossibles : 0;
+        titol = part === 1 ? 'Les has trobades totes!' : 'Partida acabada!';
+        subtitol = `Has trobat ${totalTrobades} de ${totalPossibles} paraules`;
+        estrelles = part >= .8 ? 3 : part >= .5 ? 2 : 1;
+      }
+      if (!Preferencies.errors()) { titol = 'Partida acabada!'; estrelles = 0; }
+      if (totalExtres) subtitol += ` · ⭐ ${totalExtres} extra`;
+      // 📝 Les paraules per mirar amb un adult: un botó a la mateixa celebració que obre la finestra (a sobre)
+      const pendents = Adult.pendents().length;
+      const extra = pendents ? { text: `📝 Mirar ${pendents === 1 ? 'la paraula' : `les ${pendents} paraules`} amb un adult`, accio: () => Adult.obrir() } : null;
+      mostrar('🎉 ' + titol, subtitol, 'guanyat');
+      Celebracio.gran({ titol, subtitol, emoji: estrelles === 3 ? '🏆' : '🌼', estrelles, extra });
+    }
+
+    // ---------------- Dades i missatges ----------------
+    function pintarDades() {
+      const comptar = Preferencies.errors();
+      const FLORS = nFlors();
+      const punts = Array.from({ length: FLORS }, (_, i) =>
+        `<i class="${i < resultats.length ? (comptar ? resultats[i] : 'fet') : i === resultats.length ? 'ara' : ''}"></i>`).join('');
+      let html = FLORS > 1 ? `<span class="dada">Flor <b>${Math.min(idx + 1, FLORS)}</b>/${FLORS} <span class="progres">${punts}</span></span>` : '';
+      if (F && config.objectiu === 'cinc') html += `<span class="dada">🌻 <b>${F.ordre.length + F.dites.size}</b> de ${Math.min(meta(), F.paraules.length)}</span>`;
+      if (F && config.objectiu === 'totes') html += `<span class="dada">🌼 <b>${F.trobades.size}</b> de ${F.paraules.length} paraules</span>`;
+      $('dades').innerHTML = html;
+    }
+    function sacsejar(x) { x.classList.remove('sacseig'); void x.offsetWidth; x.classList.add('sacseig'); }
+    function mostrar(t, extra = '', estat = '') {
+      const m = $('missatge');
+      $('msg-text').textContent = t; $('msg-extra').textContent = extra;
+      m.classList.remove('es-pista', 'es-error', 'es-guanyat', 'es-info');
+      if (estat) m.classList.add('es-' + estat);
+    }
+
+    // ---------------- Fitxa per imprimir ----------------
+    // Cada exercici és una flor dibuixada i ratlles per escriure-hi les paraules. Amb «quantes n'hi ha», diu quantes
+    // n'hi ha i hi ha tantes ratlles com paraules (fins a 8). Al full de solucions, totes les paraules (la de la flor subratllada).
+    function florPaper(f, sol) {
+      const n = f.petals.length;
+      const petals = f.petals.map((l, i) => `<span class="ffl-p" style="--a:${i * 360 / n}deg"><b>${l}</b></span>`).join('');
+      const flor = `<div class="ffl-flor${n >= 8 ? ' molt' : ''}">${petals}<span class="ffl-c">${f.centre}</span></div>`;
+      const np = f.paraules.length;
+      const quantes = ambComptador() ? `<div class="ffl-quantes">Hi ha ${np} paraules.</div>` : '';
+      const linies = config.objectiu === 'una' ? 2 : config.objectiu === 'cinc' ? Math.min(meta(), np) : Math.min(np, 8);
+      const cos = sol
+        ? `<div class="ffl-sol">${f.paraules.slice().sort((a, b) => a.k.localeCompare(b.k)).map(p => { const t = p.formes.join(' / '); return f.florKs.has(p.k) ? `<b>${t}</b>` : t; }).join(' · ')}</div>`
+        : `<div class="ffl-linies">${'<i></i>'.repeat(linies + linies % 2)}</div>`;
+      return `<div class="ffl ${config.lletra}">${flor}${quantes}${cos}</div>`;
+    }
+    Imprimir.preparar({
+      joc: 'flor', titol: 'La flor de lletres', icona: '🌼',
+      enunciat: () => config.objectiu === 'una' ? 'Fes una paraula amb les lletres de cada flor. Ha de portar la lletra del centre.'
+        : config.objectiu === 'cinc' ? `Fes ${meta()} paraules amb les lletres de cada flor. Totes porten la lletra del centre.`
+        : 'Escriu totes les paraules que puguis amb les lletres de cada flor. Totes porten la lletra del centre.',
+      passos: ['Mira la lletra del centre: totes les paraules la porten.', 'Busca paraules amb les lletres dels pètals. Una lletra es pot repetir (amb C, A i S es fa CASA).', 'Escriu cada paraula a una ratlla.', 'Hi ha una paraula que fa servir totes les lletres: la paraula de la flor. La trobes?'],
+      consell: 'No cal fer servir totes les lletres: GAT és bona a la flor de FORMATGE.',
+      opcions: () => `${{ facil: 'Fàcil', mitja: 'Mitjà', dificil: 'Difícil' }[config.nivell]}${ambTemes() ? ' (' + config.temes.map(t => TEMES[t].nom).join(', ') + ')' : ''} · ${{ una: 'Trobar-ne una', cinc: `Trobar-ne ${meta()}`, totes: 'Trobar-les totes' }[config.objectiu]} · ${config.lletra === 'maj' ? 'MAJÚSCULA' : 'minúscula'}`,
+      generar: () => {
+        if (!NIVELLS[config.nivell]) { carregar().catch(() => {}); return { exercicis: ['Encara s\'estan carregant les paraules. Prem «🔄 Una altra» d\'aquí a un moment.'], solucions: [''], columnes: 1 }; }
+        const vistes = []; const fs = [];
+        for (let i = 0; i < nFlors(); i++) { const f = crearFlor(config.nivell, vistes); if (!f) break; vistes.push(f.clauLl); fs.push(f); }
+        return { exercicis: fs.map(f => florPaper(f, false)), solucions: fs.map(f => florPaper(f, true)), columnes: 2 };
+      }
+    });
+    carregar().catch(() => {});
+    // En canviar de nivell, es carreguen les seves flors (per a la fitxa)
+    $('op-nivell').addEventListener('click', () => setTimeout(() => carregar().catch(() => {})));
+    document.querySelectorAll('.btn-adult').forEach(b => b.addEventListener('click', () => Adult.obrir()));
+    $('fa-tanca').addEventListener('click', () => $('finestra-adult').close());
+    $('fa-oblida').addEventListener('click', () => { if (confirm('Vols esborrar les paraules afegides i les que no valen?')) Adult.oblidar(); });
+    Adult.pintarBoto();
+
+    Pantalla.avisOrientacio('flor', { dins: document.getElementById('pantalla-inici') });
+  </script>
+</body>
+</html>

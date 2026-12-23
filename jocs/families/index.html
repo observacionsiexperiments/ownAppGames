@@ -694,7 +694,7 @@
           const w = paraules[mal[0]];
           const per = w.per ? `${cometes(w.p)} comença com ${cometes(base)}, però ${w.per}: no és de la família.` : `${cometes(w.p)} no és de la família de ${cometes(base)}.`;
           if (config.temps || errors >= 3) return mostrarResp(per);
-          if (errors === 2) { ambAjuda = true; pr.pista(false); mostrar(per, `Pista: la de la vora groga sí que és de la família. Te'n falten ${falten}.`, 'pista'); }
+          if (errors === 2) { ambAjuda = true; pr.pista(false); mostrar(per, `Pista: la de la vora groga sí que és de la família. Te'n ${falten === 1 ? 'falta 1' : `falten ${falten}`}.`, 'pista'); }
           else mostrar(per, falten ? `Te'n ${falten === 1 ? 'falta 1' : `falten ${falten}`}.` : '', 'error');
           pintarDades();
         },

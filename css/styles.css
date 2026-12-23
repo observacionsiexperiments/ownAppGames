@@ -326,6 +326,9 @@ html[data-tema="fosc"] :is(.btn, .boto, .botons-peu button, .ajudes button):disa
 .cel-boto { font-size: 1.2rem; padding: 12px 34px; }
 /* Final de partida: tornar a jugar (acció → préssec) o anar al menú (navegació → blau) */
 .cel-botons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px; }
+/* Botó extra opcional de la celebració (Celebracio.gran({ extra })), en groc: ajuda d'un adult */
+.cel-extra-fila { display: flex; justify-content: center; margin: 0 0 10px; }
+.cel-extra { background: var(--c-pista); border-color: var(--c-pista-vora); color: var(--tinta); font-size: 1.05rem; padding: 10px 22px; }
 .cel-menu {
   display: inline-flex; align-items: center; font-size: 1.1rem; font-weight: 700; padding: 11px 24px; border-radius: 999px;
   color: var(--text); text-decoration: none; background: var(--superficie); border: 2px solid var(--c-info-vora); box-shadow: var(--ombra);

@@ -406,7 +406,8 @@
     function pista(n) {
       const filaInici = INICI + Math.floor(actual.i / N) * N;
       if (config.mode === 'operacions') return `primer calcula ${actual.op} (sense pressa!) i després busca el resultat a la quadrícula.`;
-      const du = n >= 10 ? ` El ${n} té ${Math.floor(n / 10)} desenes i ${n % 10} unitats.` : '';
+      const dd = Math.floor(n / 10), uu = n % 10;
+      const du = n >= 10 ? ` El ${n} té ${dd} ${dd === 1 ? 'desena' : 'desenes'} i ${uu} ${uu === 1 ? 'unitat' : 'unitats'}.` : '';
       return `Busca la fila que comença pel ${filaInici}.${du}`;
     }
 

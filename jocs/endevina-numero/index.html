@@ -359,7 +359,7 @@
     }
     function pintarRecord() {
       const r = llegirRecord();
-      $('record').textContent = r ? `${r} intents` : '–';
+      $('record').textContent = r ? `${r} ${r === 1 ? 'intent' : 'intents'}` : '–';
     }
 
     function sacsejar(el = pista) {

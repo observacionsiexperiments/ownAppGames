@@ -552,7 +552,7 @@
       sacsejar($('objectiu'));
       if (errorsCadena >= 2) {
         const dif = objectiu - suma;
-        mostrar(`No dona ${objectiu}`, dif > 0 ? `Pista: et falten ${dif}.` : `Pista: t'has passat de ${-dif}.`, 'pista');
+        mostrar(`No dona ${objectiu}`, dif > 0 ? `Pista: et ${dif === 1 ? 'falta 1' : `falten ${dif}`}.` : `Pista: t'has passat de ${-dif}.`, 'pista');
       } else {
         mostrar(`No dona ${objectiu}`, 'Torna a sumar-ho a poc a poc.', 'error');
       }

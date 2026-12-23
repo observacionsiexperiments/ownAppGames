@@ -309,5 +309,17 @@
       "xifres"
     ],
     "estat": "ocult"
+  },
+  {
+    "id": "flor",
+    "num": 26,
+    "nom": "La flor de lletres",
+    "icona": "🌼",
+    "descripcio": "Fes paraules amb les lletres dels pètals. Totes han de portar la lletra del centre. En trobes una, o totes?",
+    "objectiu": "Formar paraules amb unes lletres donades i descobrir-ne de noves.",
+    "categories": [
+      "lletres"
+    ],
+    "estat": "actiu"
   }
 ]

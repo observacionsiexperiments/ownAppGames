@@ -207,3 +207,19 @@ Petició 28/11/2026: «estàs solapant elements, no inventis disposicions… les
 ## Icones sense repetir (v0.56.6)
 
 Petició 29/11/2026: «tenim icones iguals per alguns jocs». Cada joc té una icona diferent, i 🧩 queda només per al logo de «Juguem?». Canvis: 4 El quadre numèric 🧩 → 💯 · 18 Paraules compostes 🧩 → 🔗 · 22 Frases desordenades 🧱 → 💬 (🧱 queda per a Block Numbers) · 7 Gran o petit? 🔎 → ⚖️ (es confonia amb la 🔍 de Paraula amagada). S'han canviat a `jocs.json`, al títol del joc, al botó «Comença!», a la celebració final, a la fitxa per imprimir, al manual i a la documentació. **En afegir un joc, comprovar que la icona no la fa servir cap altre joc.**
+
+## Joc 26: La flor de lletres (v0.57.0)
+
+Joc nou de lletres: `jocs/flor/` (vegeu `documentacio/jocs/26-flor.md`). Té el seu propi diccionari (`diccionari.json`) i les flors es fan en el moment, no hi ha cap llista de flors. Durant la partida, la pàgina fa just l'alçada de la pantalla (`body:has(#pantalla-joc:not([hidden]))`) i la llista de paraules es desplaça per dins quan n'hi ha moltes.
+
+## La flor de lletres amb flors preparades (v0.58.0)
+
+Les flors ja no es fan en el moment: són a `jocs/flor/flors-facil.json`, `flors-mitja.json` i `flors-dificil.json` (130, 80 i 50 flors de 5, 6 i 7 lletres), fetes amb `documentacio/eines/flors.py` a partir del diccionari infantil `documentacio/eines/diccionari-infantil.json` (les paraules que compten; fins a la v0.58.1 era `jocs/flor/diccionari.json`) i del DISC (les extra ⭐). El joc només carrega el fitxer del nivell triat. Les paraules que el joc no coneix es guarden a l'aparell (`appjocs.flor.pendents`) i un adult les accepta (`appjocs.flor.aprovades`) o no (`appjocs.flor.rebutjades`) des del botó 📝. Detall a `documentacio/jocs/26-flor.md`.
+
+## Celebració amb un botó extra (v0.58.4)
+
+`Celebracio.gran({ …, extra: { text, accio } })` afegeix un botó groc a sobre dels altres. La celebració no es tanca en prémer-lo: l'acció pot obrir una finestra a sobre (un `<dialog>` amb `showModal()` queda per damunt). Ho fa servir La flor de lletres: «📝 Mirar les N paraules amb un adult» obre la finestra de revisió (abans la celebració deia «toca el botó 📝», però el botó quedava tapat).
+
+## Singular i plural als missatges (v0.59.0)
+
+Revisió de tots els textos amb un número: quan el número pot ser 1, el text concorda («Te'n falta 1», «Falta una barra de 10», «1 intent», «1 cèntim», «El 12 té 1 desena i 2 unitats»). Arreglat a La flor de lletres, Paraules en família, Block Numbers (també l'etiqueta per a lectors de pantalla), Dibuix secret, Endevina el número, Pensa i resol i Suma ràpida. Norma per a textos nous: si el número pot ser 1, escriure les dues formes (`n === 1 ? 'falta 1' : \`falten ${n}\``).

@@ -751,10 +751,10 @@
         return [`El ${e} són les ${NOMS_COL[cols[i]]}`, `Busca la xifra de les ${NOMS_COL[R.valor]}.`];
       }
       if (R.pas === 'construir') {
-        const b = { c: R.c, d: R.d, u: R.u }, nom = { c: ['plaques de 100', 'placa de 100'], d: ['barres de 10', 'barra de 10'], u: ['quadrets', 'quadret'] };
+        const b = { c: R.c, d: R.d, u: R.u }, nom = { c: ['plaques de 100', 'una placa de 100'], d: ['barres de 10', 'una barra de 10'], u: ['quadrets', 'un quadret'] };
         const col = ['c', 'd', 'u'].find(c => construit[c] !== b[c]);
         const dif = b[col] - construit[col], n = Math.abs(dif), nm = nom[col][n === 1 ? 1 : 0];
-        return dif > 0 ? [`Falten ${nm}`, `Mira la xifra de les ${NOMS_COL[col]}.`] : [`Sobren ${nm}`, `Mira la xifra de les ${NOMS_COL[col]}.`];
+        return dif > 0 ? [`${n === 1 ? 'Falta' : 'Falten'} ${nm}`, `Mira la xifra de les ${NOMS_COL[col]}.`] : [`${n === 1 ? 'Sobra' : 'Sobren'} ${nm}`, `Mira la xifra de les ${NOMS_COL[col]}.`];
       }
       const colsDe = n => n.length === 3 ? ['c', 'd', 'u'] : ['d', 'u'];
       if (R.pas === 'numero') {
@@ -866,7 +866,7 @@
       }
       const m = millor, s = [];
       const altBuit = Math.max(Q * 10, m.alt - 32);
-      s.push(`<svg viewBox="${-MARGE} -22 ${m.ampl} ${m.alt}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${c} centenes, ${d} desenes i ${u} unitats">`);
+      s.push(`<svg viewBox="${-MARGE} -22 ${m.ampl} ${m.alt}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${c} ${c === 1 ? 'centena' : 'centenes'}, ${d} ${d === 1 ? 'desena' : 'desenes'} i ${u} ${u === 1 ? 'unitat' : 'unitats'}">`);
       let x = 0, ordre = 0;
       const destaca = resultat && R && R.valor && !R.exp ? R.valor : null;
       const grup = (cls, cont, titol, slot) => { s.push(`<g class="b-grup ${anim ? 'surt' : ''} grup-${cls}${destaca ? (cls === destaca ? ' destacat' : ' atenuat') : ''}" style="animation-delay:${ordre++ * .35}s">${resultat && titol ? `<text class="b-titol" x="${x + slot / 2}" y="-6">${titol}</text>` : ''}${cont}</g>`); };

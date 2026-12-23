@@ -1,7 +1,7 @@
 // Celebracions comunes a tots els jocs (sense dependències).
 //
 //   Celebracio.petita(element)      → esclat de confeti i estrelles des d'un element (encert intermedi)
-//   Celebracio.gran({ titol, subtitol, estrelles: 1..3, emoji, enTancar, tornar, inici })
+//   Celebracio.gran({ titol, subtitol, estrelles: 1..3, emoji, enTancar, tornar, inici, extra })
 //                                   → pantalla de premi: confeti, trofeu, estrelles i so (joc acabat).
 //                                     Amb js/preferencies.js: afegeix el nom al títol i, si no es compten
 //                                     errors, no mostra estrelles. Botons: "🔁 Tornar a jugar" (crida
@@ -85,7 +85,9 @@
 
   // ---------- Gran: pantalla de premi ----------
   function gran(opcions = {}) {
-    let { titol = 'Molt bé!', subtitol = '', estrelles = 3, emoji = '🏆', enTancar, tornar, inici = '../../' } = opcions;
+    // extra (opcional, v0.58.4): { text, accio } → un botó groc més, a sobre dels altres (p. ex. «📝 Mirar-les amb un adult»).
+    // La celebració no es tanca: l'acció pot obrir una finestra a sobre.
+    let { titol = 'Molt bé!', subtitol = '', estrelles = 3, emoji = '🏆', enTancar, tornar, inici = '../../', extra } = opcions;
     // Preferències (js/preferencies.js): el nom al títol; sense comptar errors, no hi ha estrelles
     const P = global.Preferencies;
     if (P) titol = P.ambNom(titol);
@@ -120,6 +122,7 @@
           ${[1, 2, 3].map(i => `<span class="cel-e ${i <= estrelles ? 'guanyada' : ''}" style="--i:${i}">⭐</span>`).join('')}
         </div>` : ''}
         <p class="cel-subtitol"></p>
+        ${extra ? '<div class="cel-extra-fila"><button type="button" class="btn cel-extra"></button></div>' : ''}
         <div class="cel-botons">
           <button type="button" class="btn cel-boto cel-tornar">🔁 Tornar a jugar</button>
           ${botoOpcions() ? '<button type="button" class="cel-menu cel-opcions">⚙️ Opcions del joc</button>' : ''}
@@ -129,6 +132,7 @@
     fons.querySelector('.cel-trofeu').textContent = emoji;
     fons.querySelector('.cel-titol').textContent = titol;
     fons.querySelector('.cel-subtitol').textContent = subtitol;
+    if (extra) fons.querySelector('.cel-extra').textContent = extra.text;
     document.body.appendChild(fons);
     const boto_ = fons.querySelector('.cel-tornar');
     // Tornar a jugar: amb les mateixes opcions (el botó "Comença" del joc, o "Nova partida" si no en té)
@@ -137,6 +141,8 @@
     const obertA = performance.now();
     const massaAviat = () => performance.now() - obertA < 900;
     fons.querySelector('a.cel-menu').addEventListener('click', e => { if (massaAviat()) e.preventDefault(); });
+    const bExtra = fons.querySelector('.cel-extra');
+    if (bExtra) bExtra.addEventListener('click', () => { if (!massaAviat()) extra.accio(); });
     const bOpc = fons.querySelector('.cel-opcions');
     if (bOpc) bOpc.addEventListener('click', () => {
       if (massaAviat()) return;
